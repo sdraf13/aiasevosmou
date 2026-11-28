@@ -348,6 +348,7 @@ ${list.map(a => {
 Όσοι υπάρχουν ήδη με το ίδιο όνομα δεν διπλασιάζονται: τους αλλάζει γκρουπ και επίπεδο.</p>
 <label class="wide">Επικόλληση<textarea name="data" rows="8" required placeholder="G1&#9;ΟΝΟΜΑΤΕΠΩΝΥΜΟ&#9;ΕΠΙΠΕΔΟ&#10;1&#9;ΠΑΠΑΔΟΠΟΥΛΟΣ ΓΙΩΡΓΟΣ&#9;1&#10;2&#9;ΝΙΚΟΛΑΟΥ ΜΑΡΙΑ&#9;2&#10;G2&#9;ΟΝΟΜΑΤΕΠΩΝΥΜΟ&#10;1&#9;…"></textarea></label>
 <label>Χρεώνονται από<select name="start_month"><option value="">αρχή της περιόδου</option>${seasonMonths(season).map(m => opt(m, monthLabel(m))).join('')}</select></label>
+<label>Τελευταίος μήνας χρέωσης<select name="end_month"><option value="">τέλος της περιόδου</option>${seasonMonths(season).map(m => opt(m, monthLabel(m))).join('')}</select></label>
 <label style="flex-direction:row;gap:6px;align-items:center"><input type="checkbox" name="drop_template" value="1" checked> Διαγραφή των «Όνομα 1…10» χωρίς πληρωμές</label>
 <button>Εισαγωγή</button></form>
 <form class="box" method="post" action="/admin/players/import">
@@ -625,20 +626,20 @@ ${form(null, '/admin/seasons/save', 'Προσθήκη περιόδου')}`, url.
       const rows = parseRoster(b.data);
       if (!rows.length) return back(res, withOk('/admin/players', 'Δεν βρέθηκε κανένα όνομα στην επικόλληση.'));
       if (rows.some(r => !r.group)) return back(res, withOk('/admin/players', 'Κάποια ονόματα δεν έχουν γκρουπ: βάλε μια γραμμή «G1», «G2»… πριν από αυτά.'));
-      const start = MONTH_RE.test(b.start_month || '') ? b.start_month : null;
+      const start = MONTH_RE.test(b.start_month || '') ? b.start_month : null, end = MONTH_RE.test(b.end_month || '') ? b.end_month : null;
       // Νέα γκρουπ (π.χ. GROUP5) προστίθενται στο πρόγραμμα, χωρίς προπονήσεις
       const sc = loadSchedule(), newGroups = [...new Set(rows.map(r => r.group))].filter(g => !sc.groups.some(x => x.id === g));
       if (newGroups.length) { sc.groups.push(...newGroups.map(id => ({ id, sessions: [] }))); sc.groups.sort((x, y) => x.id.localeCompare(y.id, 'el', { numeric: true })); saveSchedule(sc); }
       let dropped = 0;
       if (b.drop_template) dropped = db.prepare("DELETE FROM fee_athletes WHERE name GLOB 'Όνομα [0-9]*' AND member_id IS NULL AND id NOT IN (SELECT athlete_id FROM fee_payments)").run().changes;
       const existing = new Map(db.prepare('SELECT id, name FROM fee_athletes').all().map(a => [normName(a.name), a.id]));
-      const ins = db.prepare('INSERT INTO fee_athletes (name, group_id, level, start_month, created_at) VALUES (?, ?, ?, ?, ?)');
-      const upd = db.prepare('UPDATE fee_athletes SET group_id = ?, level = COALESCE(?, level) WHERE id = ?');
+      const ins = db.prepare('INSERT INTO fee_athletes (name, group_id, level, start_month, end_month, created_at) VALUES (?, ?, ?, ?, ?, ?)');
+      const upd = db.prepare('UPDATE fee_athletes SET group_id = ?, level = COALESCE(?, level), start_month = COALESCE(?, start_month), end_month = COALESCE(?, end_month) WHERE id = ?');
       let added = 0, updated = 0;
       for (const r of rows) {
         const id = existing.get(normName(r.name));
-        if (id) { upd.run(r.group, r.level, id); updated++; }
-        else { existing.set(normName(r.name), Number(ins.run(r.name, r.group, r.level, start, now).lastInsertRowid)); added++; }
+        if (id) { upd.run(r.group, r.level, start, end, id); updated++; }
+        else { existing.set(normName(r.name), Number(ins.run(r.name, r.group, r.level, start, end, now).lastInsertRowid)); added++; }
       }
       return back(res, withOk('/admin/players', `Εισαγωγή: ${added} νέοι, ${updated} ενημερώθηκαν${dropped ? `, διαγράφηκαν ${dropped} πρότυπα` : ''}${newGroups.length ? `, νέα γκρουπ: ${newGroups.join(', ')}` : ''}.`));
     }
