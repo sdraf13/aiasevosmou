@@ -1,0 +1,30 @@
+{
+  "timezone": "Europe/Athens",
+  "reminderTime": "09:00",
+  "courts": {
+    "DAK": "ΔΑΚ Ευόσμου",
+    "GYM2": "2ο Γυμνάσιο Ευόσμου"
+  },
+  "groups": [
+    { "id": "GROUP1", "sessions": [
+      { "day": 1, "start": "20:45", "end": "22:15", "court": "GYM2" },
+      { "day": 4, "start": "21:00", "end": "22:30", "court": "GYM2" }
+    ] },
+    { "id": "GROUP2", "sessions": [
+      { "day": 1, "start": "22:00", "end": "23:30", "court": "GYM2" },
+      { "day": 5, "start": "22:00", "end": "23:30", "court": "GYM2" }
+    ] },
+    { "id": "GROUP3", "sessions": [
+      { "day": 2, "start": "20:45", "end": "22:15", "court": "GYM2" },
+      { "day": 5, "start": "20:45", "end": "22:15", "court": "GYM2" }
+    ] },
+    { "id": "GROUP4", "sessions": [
+      { "day": 2, "start": "22:00", "end": "23:30", "court": "GYM2" },
+      { "day": 4, "start": "22:15", "end": "23:45", "court": "GYM2" }
+    ] },
+    { "id": "GROUP5", "sessions": [] },
+    { "id": "ΕΠΕΣΘ", "sessions": [
+      { "day": 7, "start": "18:30", "end": "20:00", "court": "GYM2" }
+    ] }
+  ]
+}

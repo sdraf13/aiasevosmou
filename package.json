@@ -1,0 +1,11 @@
+{
+  "name": "aias-evosmou-volleyball",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ιστοσελίδα, εγγραφές σε γκρουπ, υπενθυμίσεις και poll παρουσιών για τον Αίαντα Ευόσμου Volleyball",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server/server.js",
+    "remind-now": "node server/reminders.js --now"
+  }
+}
