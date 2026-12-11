@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotation Lab Αίαντα</title>
+<meta name="claude:search" content="Διαδραστικό παιχνίδι εκμάθησης για τις περιστροφές (rotations) και τις θέσεις στο βόλεϊ, στα συστήματα 6-0, 4-2, 5-1 και σε μια παραλλαγή για αρχάριους. Ο χρήστης βλέπει κάθε περιστροφή πάνω σε γήπεδο, σέρνει παίκτες για να στήσει νόμιμη υποδοχή χωρίς λάθος θέσης και παίζει κουίζ. Κόκκινο και λευκό, γήπεδο σε κάτοψη με πούλια παικτών, σαν πίνακας προπονητή.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@600;800&family=Fira+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool with a game's energy, for a club's players
+   IDEA the coach's magnetic tactics board, in the club's red and white
+   PICTURE a top-down half court with player discs, net at top, live overlap lines
+   COLOUR club red ground band, orange-red court, white lines, gold setter, black libero
+   TYPE Fira Sans Condensed 800 (jersey lettering, has Greek) + Fira Sans
+   LAYOUT laptop: court left, control panel right; phone: title, court, panel */
+:root{color-scheme:light dark;--red:#c8102e;--bg:#ffffff;--ink:#1b1012;--soft:#6d5a5c;--deep:#8e0b1f;--line:#ead8d9;--chip:#f4e6e7;--ok:#137a43;--bad:#b3001b;--okbg:#e3f1e9;--badbg:#f8e0e4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#140a0b;--ink:#f6eeee;--soft:#c2aeb0;--deep:#5e0714;--line:#3a2427;--chip:#2c1a1c;--ok:#5fd796;--bad:#ff7a88;--okbg:#17301f;--badbg:#3a1a1f}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#140a0b;--ink:#f6eeee;--soft:#c2aeb0;--deep:#5e0714;--line:#3a2427;--chip:#2c1a1c;--ok:#5fd796;--bad:#ff7a88;--okbg:#17301f;--badbg:#3a1a1f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Fira Sans Condensed","Fira Sans",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0}
+.top{background:var(--red);color:#fff;padding:14px max(4vw,16px) 0}
+.brand{display:flex;align-items:center;gap:14px;max-width:1240px;margin:0 auto}
+.brand img{width:56px;height:56px;border-radius:50%;background:#fff;padding:3px;flex:none}
+.brand h1{font-size:clamp(28px,4.4vw,44px)}
+.brand p{margin:2px 0 0;font-size:15px;opacity:.92}
+nav{display:flex;gap:6px;max-width:1240px;margin:14px auto 0;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;font:700 16px "Fira Sans",sans-serif;padding:11px 16px 12px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.14)}
+nav a[aria-current=true]{background:var(--bg);color:var(--red)}
+nav a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 8px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.stage{position:sticky;top:10px}
+#court{width:100%;height:auto;display:block;border-radius:18px;touch-action:none;user-select:none;-webkit-user-select:none}
+.cap{font-size:14px;color:var(--soft);margin:8px 4px 0}
+.side h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+.lead{margin:0 0 14px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.lbl{font-size:14px;font-weight:700;margin:0 0 6px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--chip);border-radius:12px;padding:4px;gap:4px}
+.seg button,.btn{font:600 16px "Fira Sans",sans-serif;min-height:44px;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;background:transparent;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.seg.num button{min-width:44px;padding:8px 0}
+.btn{background:var(--red);color:#fff;padding:10px 18px}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn:hover,.seg button:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:4px 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px}
+.facts dt{font-weight:700;font-size:14px;white-space:nowrap}
+.facts dd{margin:0;font-size:15px}
+.tip{background:var(--chip);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.tip p{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--soft)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:2px solid #8e0b1f}
+.res{list-style:none;padding:0;margin:0 0 14px}
+.res li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.res b{flex:none;width:1.2em}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+.stars{font-size:28px;letter-spacing:4px;color:#e5a800}
+.q{font-size:clamp(19px,2.2vw,22px);font-weight:500;margin:0 0 14px}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px;margin:0 0 14px}
+.ans button{font:600 16px "Fira Sans",sans-serif;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ans button.right{border-color:var(--ok);background:var(--okbg)}
+.ans button.wrong{border-color:var(--bad);background:var(--badbg)}
+.score{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:0 0 12px}
+.score b{color:var(--ink);font-variant-numeric:tabular-nums}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:270px;margin:0 0 14px;font-size:14px}
+.mini div{background:var(--chip);border-radius:8px;padding:6px 4px;text-align:center}
+.mini small{display:block;color:var(--soft);font-size:13px}
+.fb{margin:0 0 14px;font-weight:500}
+.band{background:var(--deep);color:#fff;margin-top:28px;padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.band>div{max-width:1240px;margin:0 auto}
+.band h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px}
+.band h3{font-size:22px;margin:0 0 8px}
+.band ul{margin:0;padding-left:20px}
+.band li{margin:0 0 6px}
+.band a{color:#ffd6dc}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 8px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.22);vertical-align:top}
+th{font-size:14px}
+.scroll{overflow-x:auto}
+footer{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 28px;font-size:14px;color:var(--soft)}
+.ztap{fill:transparent;cursor:pointer}
+.ztap:hover{fill:rgba(255,255,255,.18)}
+.tok{cursor:default}
+.drag .tok{cursor:grab}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media(max-width:600px){.brand img{width:44px;height:44px}nav a{padding:10px 12px;font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid rgba(255,255,255,.22)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);font-weight:700;text-align:left}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="data:image/webp;base64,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" alt="Σήμα Αίαντα Ευόσμου"><div><h1>Rotation Lab</h1><p>Περιστροφές και θέσεις στο βόλεϊ: 6-0, 4-2, 5-1 και Σύστημα Αίας</p></div></div>
+  <nav aria-label="Ενότητες"><a href="#mathe" data-tab="learn">Μάθε τις περιστροφές</a><a href="#stise" data-tab="build">Στήσε την υποδοχή</a><a href="#kouiz" data-tab="quiz">Κουίζ</a></nav>
+</header>
+<main>
+  <div class="stage">
+    <svg id="court" viewBox="-1.3 -1.05 11.6 11.7" role="img" aria-label="Γήπεδο βόλεϊ σε κάτοψη, το φιλέ στο πάνω μέρος">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>
+      <rect x="-1.3" y="-1.05" width="11.6" height="11.7" fill="#8e0b1f"/>
+      <rect x="0" y="0" width="9" height="9" fill="#e4572e"/>
+      <rect x="0" y="0" width="9" height="3" fill="#d94b25"/>
+      <g stroke="#fff" stroke-width=".06" fill="none"><rect x="0" y="0" width="9" height="9"/><line x1="0" y1="3" x2="9" y2="3"/><line x1="-.9" y1="3" x2="0" y2="3" stroke-dasharray=".15 .15"/><line x1="9" y1="3" x2="9.9" y2="3" stroke-dasharray=".15 .15"/></g>
+      <g id="zn" font-family="Fira Sans Condensed,sans-serif" font-weight="800" font-size="1.5" fill="#fff" opacity=".2" text-anchor="middle"></g>
+      <rect x="-.7" y="-.2" width="10.4" height=".2" fill="#1b1012"/><rect x="-.7" y="-.24" width="10.4" height=".07" fill="#fff"/>
+      <g><rect x="-.05" y="-.75" width=".1" height=".75" fill="#fff"/><rect x="8.95" y="-.75" width=".1" height=".75" fill="#fff"/></g>
+      <text x="4.5" y="-.42" font-size=".36" fill="#fff" text-anchor="middle" font-family="Fira Sans,sans-serif" opacity=".85">φιλέ</text>
+      <text x="4.5" y="10.45" font-size=".34" fill="#fff" text-anchor="middle" font-family="Fira Sans,sans-serif" opacity=".7">τελική γραμμή</text>
+      <g id="tgt"><circle cx="6" cy=".6" r=".38" fill="none" stroke="#fff" stroke-width=".05" stroke-dasharray=".12 .09"/><text x="6.55" y=".72" font-size=".32" fill="#fff" font-family="Fira Sans,sans-serif">στόχος πάσας</text></g>
+      <g id="zt"></g>
+      <g id="lines"></g>
+      <g id="arrows"></g>
+      <g id="toks"></g>
+    </svg>
+    <p class="cap" id="cap"></p>
+  </div>
+  <section class="side" id="side" aria-live="polite"></section>
+</main>
+<section class="band" id="kanones">
+  <div>
+    <h2>Οι κανόνες με μια ματιά</h2>
+    <div class="cols">
+      <div>
+        <h3>Λάθος θέσης (FIVB 2025–2028, κανόνας 7.4–7.5)</h3>
+        <ul>
+          <li>Ελέγχεται τη στιγμή που χτυπιέται το σερβίς. Μετρούν τα πόδια που ακουμπούν στο έδαφος.</li>
+          <li>Κάθε πίσω παίκτης πρέπει να είναι πιο μακριά από το φιλέ από τον μπροστινό του: 5 πίσω από 4, 6 πίσω από 3, 1 πίσω από 2.</li>
+          <li>Σε κάθε γραμμή κρατιέται η σειρά αριστερά προς δεξιά: 4–3–2 μπροστά, 5–6–1 πίσω. Οι διαγώνιοι (π.χ. 4 και 6) δεν συγκρίνονται.</li>
+          <li>Νέο από το 2025: μόνο η ομάδα που κάνει υποδοχή πρέπει να είναι σε σειρά περιστροφής. Η ομάδα που σερβίρει στέκεται όπου θέλει μέσα στο γήπεδό της.</li>
+          <li>Μετά το χτύπημα του σερβίς όλοι κινούνται ελεύθερα. Ποινή για λάθος θέσης: πόντος και σερβίς στον αντίπαλο.</li>
+          <li>Όταν κερδίζεις το σερβίς, περιστρέφεσαι μία θέση δεξιόστροφα: 2→1, 1→6, 6→5, 5→4, 4→3, 3→2. Σερβίρει ο παίκτης της ζώνης 1.</li>
+          <li>Ο λίμπερο αντικαθιστά μόνο παίκτες της πίσω γραμμής, δεν σερβίρει και δεν μπλοκάρει (κανόνας 19.3).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Τα συστήματα</h3>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th>Σύστημα</th><th>Πασαδόροι</th><th>Επιθετικοί μπροστά</th><th>Υποδοχή</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Σύστημα"><b>6-0</b></td><td data-l="Πασαδόροι">Όλοι. Πασάρει όποιος είναι στη ζώνη 3</td><td data-l="Επιθετικοί μπροστά">2</td><td data-l="Υποδοχή">5 παίκτες σε σχήμα W</td></tr>
+            <tr><td data-l="Σύστημα"><b>4-2</b></td><td data-l="Πασαδόροι">2, αντικριστά στην περιστροφή. Πασάρει ο μπροστινός</td><td data-l="Επιθετικοί μπροστά">2</td><td data-l="Υποδοχή">5 παίκτες σε W</td></tr>
+            <tr><td data-l="Σύστημα"><b>5-1</b></td><td data-l="Πασαδόροι">1, παίζει και μπροστά και πίσω</td><td data-l="Επιθετικοί μπροστά">3 όταν ο πασαδόρος είναι πίσω, 2 όταν είναι μπροστά</td><td data-l="Υποδοχή">Συνήθως 3: 2 ακραίοι και λίμπερο</td></tr>
+            <tr><td data-l="Σύστημα"><b>Αίας</b></td><td data-l="Πασαδόροι">2, όπως στο 4-2. Ο μπροστινός πασάρει από τη ζώνη 3</td><td data-l="Επιθετικοί μπροστά">2, από τις ζώνες 4 και 2</td><td data-l="Υποδοχή">5 παίκτες σε W</td></tr>
+          </tbody>
+        </table></div>
+        <h3 style="margin-top:20px">Πηγές που χρησιμοποιήθηκαν</h3>
+        <ul>
+          <li><a href="https://www.fivb.com/volleyball/the-game/official-volleyball-rules/">FIVB Official Volleyball Rules 2025–2028</a> (ισχύουν και στις διοργανώσεις CEV)</li>
+          <li><a href="https://inside.cev.eu/media/bm4jik3r/new-guidelines-instructions-2025.pdf">CEV, οδηγίες για τους κανονισμούς 2025</a></li>
+          <li><a href="https://eclass.uoa.gr/modules/document/file.php/PHED528/Lectures/Lecture11_Offense_system_5-1_%28rot.1%2C6%2C5%29.pdf">ΣΕΦΑΑ ΕΚΠΑ, σύστημα 5-1</a> και <a href="https://eclass.uoa.gr/modules/document/file.php/PHED528/Lectures/Lecture%206_Offense_system_4-2%28basic%29_%20setter_p3.pdf">σύστημα 4-2</a></li>
+          <li><a href="https://goldmedalsquared.com/post/volleyball-rotations/">Gold Medal Squared, volleyball rotations</a></li>
+          <li>Βίντεο: <a href="https://www.youtube.com/watch?v=q6JurhleU7k">All 6 rotations (5-1 serve receive)</a>, <a href="https://www.youtube.com/watch?v=LkpmYtogPdw">5-1 animated guide</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<footer>Αίας Ευόσμου · βόλεϊ. Οι σχηματισμοί υποδοχής είναι ένας συνηθισμένος, νόμιμος τρόπος για κάθε περιστροφή. Κάθε ομάδα τους προσαρμόζει.</footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ROLES={'5-1':['S','OH1','MB1','OP','OH2','MB2'],'4-2':['S1','OH1','MB1','S2','OH2','MB2'],'6-0':['P1','P2','P3','P4','P5','P6'],aias:['S1','OH1','MB1','S2','OH2','MB2']};
+const SN={'6-0':'6-0','4-2':'4-2','5-1':'5-1',aias:'Σύστημα Αίας'};
+const tgtOf=sys=>sys==='aias'?[4.5,.6]:[6,.6];
+const LABEL={S:'Π',S1:'Π1',S2:'Π2',OP:'Δ',OH1:'Α1',OH2:'Α2',MB1:'Κ1',MB2:'Κ2',L:'Λ',P1:'1',P2:'2',P3:'3',P4:'4',P5:'5',P6:'6'};
+const NAME={S:'πασαδόρος',S1:'πασαδόρος 1',S2:'πασαδόρος 2',OP:'διαγώνιος',OH1:'ακραίος 1',OH2:'ακραίος 2',MB1:'κεντρικός 1',MB2:'κεντρικός 2',L:'λίμπερο',P1:'παίκτης 1',P2:'παίκτης 2',P3:'παίκτης 3',P4:'παίκτης 4',P5:'παίκτης 5',P6:'παίκτης 6'};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const nm=id=>`${cap(NAME[id])} (${LABEL[id]})`;
+const SYSINFO={'6-0':'Όλοι πασάρουν: όποιος περάσει από τη ζώνη 3 γίνεται πασαδόρος. Το πιο απλό σύστημα για αρχάριους.','4-2':'Τέσσερις επιθετικοί και δύο πασαδόροι σε αντικριστές θέσεις. Πασάρει πάντα ο πασαδόρος της μπροστινής γραμμής.','5-1':'Πέντε επιθετικοί και ένας πασαδόρος σε όλες τις περιστροφές. Το σύστημα που παίζουν οι περισσότερες ομάδες.',aias:'Η παραλλαγή μας για αρχάρια τμήματα: 4-2 με δύο πασαδόρους, αλλά ο μπροστινός πασαδόρος πασάρει από τη ζώνη 3 αντί για τη 2. Ο κεντρικός και ο ακραίος επιτίθενται από τις ζώνες 4 και 2.'};
+const RLBL={'5-1':'Ζώνη του πασαδόρου (Π)','4-2':'Ζώνη του πασαδόρου 1 (Π1)','6-0':'Ζώνη του παίκτη 1',aias:'Ζώνη του πασαδόρου 1 (Π1)'};
+const FRONT=z=>z>=2&&z<=4;
+const ZC={4:[1.5,1.6],3:[4.5,1.6],2:[7.5,1.6],5:[1.5,6.2],6:[4.5,6.2],1:[7.5,6.2]};
+const DEPTH=[[4,5],[3,6],[2,1]],SIDE=[[4,3],[3,2],[5,6],[6,1]];
+// serve-receive formations (x: 0 left to 9 right, y: 0 at net to 9 end line), all legal
+const R51={
+ 1:{OP:[1,.9],MB1:[4.5,.8],OH1:[7,4.6],OH2:[1.8,5.2],L:[4.5,5.6],S:[8.3,5]},
+ 6:{OH2:[1.6,4.8],OP:[5.4,.8],MB1:[8.2,.8],L:[4.3,5.6],S:[5.9,1.7],OH1:[7.3,5.2]},
+ 5:{MB2:[1,.8],OH2:[2,4.6],OP:[8.2,.8],S:[3.4,1.6],OH1:[4.6,5.6],L:[7.2,5.3]},
+ 4:{S:[3.6,.6],MB2:[4.8,.8],OH2:[7,4.7],OH1:[1.8,5.3],L:[4.5,5.6],OP:[8.4,6.6]},
+ 3:{OH1:[1.8,4.7],S:[5.6,.6],MB2:[8,.8],L:[4.2,5.5],OP:[5.8,7.4],OH2:[7.3,5.3]},
+ 2:{MB1:[1,.8],OH1:[2,4.6],S:[7.4,.6],OP:[1.2,6.9],OH2:[4.6,5.6],L:[7.3,5.3]}};
+const R42={4:{4:[3.4,.6],3:[5,3.8],2:[7.8,3.8],5:[1.2,4],6:[3,6.8],1:[6.4,6.8]},
+ 3:{4:[1.2,3.8],3:[5.4,.6],2:[7.8,3.8],5:[3,6.8],6:[4.6,4.2],1:[6.4,6.8]},
+ 2:{4:[1.2,3.8],3:[4.5,4],2:[7.4,.6],5:[2.8,6.8],6:[6.2,6.8],1:[7.8,3.8]}};
+const R60={3:[4.5,.8],4:[1.2,3.8],2:[7.8,3.8],6:[4.5,4.2],5:[2.6,6.8],1:[6.4,6.8]};
+const SLOT={FL:[1.3,1.3],FM:[4.5,1.1],FR:[7.7,1.3],BL:[1.5,6.6],BM:[4.5,7.7],BR:[7.5,6.6]};
+const SERVEPOS=[7.6,9.85];
+const T51={1:'Ο πασαδόρος ξεκινά από τη ζώνη 1. Πρέπει να μείνει πιο πίσω από τον ακραίο της ζώνης 2 και δεξιότερα από τον λίμπερο, γι’ αυτό κρύβεται πίσω δεξιά και με το σερβίς τρέχει στον στόχο. Ο διαγώνιος περιμένει στο φιλέ αριστερά. Τρεις επιθετικοί μπροστά.',
+ 6:'Ο πασαδόρος (ζώνη 6) μπαίνει ακριβώς πίσω από τον διαγώνιο της ζώνης 3 και βγαίνει αμέσως στο φιλέ. Ο ακραίος της ζώνης 4 κατεβαίνει για υποδοχή, πιο μπροστά από τον λίμπερο της ζώνης 5. Τρεις επιθετικοί μπροστά.',
+ 5:'Ο πασαδόρος (ζώνη 5) κρύβεται πίσω από τον κεντρικό της ζώνης 4 και κόβει διαγώνια στο φιλέ. Ο ακραίος της ζώνης 3 παίρνει υποδοχή αριστερά, αλλά πρέπει να μείνει πιο μπροστά από τον ακραίο της ζώνης 6. Τρεις επιθετικοί μπροστά.',
+ 4:'Ο πασαδόρος είναι μπροστά, άρα μόνο δύο επιθετικοί στο φιλέ (κεντρικός και ακραίος). Στέκεται αριστερά από τον κεντρικό και τρέχει κατά μήκος του φιλέ. Ο διαγώνιος κρύβεται βαθιά δεξιά και επιτίθεται από πίσω.',
+ 3:'Ο πασαδόρος στη ζώνη 3 είναι ήδη στο φιλέ, δίπλα στον στόχο. Ο διαγώνιος (ζώνη 6) κρύβεται βαθιά, πίσω από τον πασαδόρο και ανάμεσα σε λίμπερο και ακραίο. Δύο επιθετικοί μπροστά.',
+ 2:'Ο πασαδόρος στη ζώνη 2 είναι πάνω στον στόχο. Ο ακραίος της ζώνης 3 παίρνει υποδοχή αριστερά, πιο μπροστά από τον ακραίο της ζώνης 6. Ο διαγώνιος κρύβεται πίσω αριστερά και επιτίθεται από τη ζώνη 1. Δύο επιθετικοί μπροστά.'};
+const T42={4:'Ο μπροστινός πασαδόρος είναι στη ζώνη 4. Στέκεται στο φιλέ, αριστερά από τον παίκτη της ζώνης 3, και με το σερβίς τρέχει στον στόχο ανάμεσα σε 2 και 3. Οι άλλοι πέντε κάνουν υποδοχή σε W.',
+ 3:'Ο μπροστινός πασαδόρος είναι στη ζώνη 3, σχεδόν στον στόχο. Οι δύο επιθετικοί (ζώνες 4 και 2) κατεβαίνουν στο W της υποδοχής και ανεβαίνουν για επίθεση από τα άκρα.',
+ 2:'Ο μπροστινός πασαδόρος είναι στη ζώνη 2, δεξιά στο φιλέ. Επιτίθενται οι παίκτες των ζωνών 4 και 3. Ο πίσω πασαδόρος συμμετέχει στην υποδοχή σαν κανονικός παίκτης.'};
+const TA={4:'Ο μπροστινός πασαδόρος είναι στη ζώνη 4. Στέκεται στο φιλέ αριστερά από τον παίκτη της ζώνης 3 και με το σερβίς πηγαίνει στη ζώνη 3. Οι άλλοι δύο μπροστινοί επιτίθενται από τις ζώνες 4 και 2. Οι υπόλοιποι πέντε κάνουν υποδοχή σε W.',
+ 3:'Ο μπροστινός πασαδόρος είναι ήδη στη ζώνη 3, εκεί που πασάρει. Οι παίκτες των ζωνών 4 και 2 κατεβαίνουν στο W της υποδοχής και μετά επιτίθενται από τις ζώνες τους.',
+ 2:'Ο μπροστινός πασαδόρος είναι στη ζώνη 2 και με το σερβίς πηγαίνει στη ζώνη 3 για την πάσα. Οι άλλοι δύο μπροστινοί επιτίθενται από τις ζώνες 4 και 2. Ο πίσω πασαδόρος κάνει υποδοχή σαν κανονικός παίκτης.'};
+const T60='Πασάρει ο παίκτης της ζώνης 3, που μένει στο φιλέ. Οι άλλοι πέντε κάνουν υποδοχή σε σχήμα W: τρεις μπροστά, δύο πίσω στα κενά. Επιτίθενται οι ζώνες 4 και 2.';
+
+const zoneOf=(i,rot)=>((rot-1+i)%6)+1;
+const rotZ=(z,k)=>(((z-1-k)%6)+6)%6+1;
+function lineup(sys,rot){return ROLES[sys].map((id,i)=>({id,zone:zoneOf(i,rot)}))}
+function setterOf(sys,lu){if(sys==='5-1')return'S';if(sys==='4-2'||sys==='aias')return lu.find(p=>/^S/.test(p.id)&&FRONT(p.zone)).id;return lu.find(p=>p.zone===3).id}
+function onCourt(sys,rot,serving){
+  const lu=lineup(sys,rot);
+  if(sys!=='5-1')return lu;
+  const mb=lu.find(p=>/^MB/.test(p.id)&&!FRONT(p.zone));
+  if(serving&&mb.zone===1)return lu;
+  return lu.map(p=>p===mb?{id:'L',zone:p.zone,repl:p.id}:p);
+}
+const rk=id=>id.replace(/\d/,'');
+function slotOf(sys,p,lu){
+  const f=FRONT(p.zone),r=rk(p.id);
+  if(sys==='6-0')return{4:'FL',3:'FM',2:'FR',5:'BL',6:'BM',1:'BR'}[p.zone];
+  if(sys==='aias'){if(!f)return{5:'BL',6:'BM',1:'BR'}[p.zone];const s=setterOf(sys,lu);if(p.id===s)return'FM';const o=lu.find(q=>FRONT(q.zone)&&q.id!==s&&q.id!==p.id);return p.zone>o.zone?'FL':'FR'}
+  if(sys==='5-1'){if(f)return r==='OH'?'FL':r==='MB'?'FM':'FR';return(r==='L'||r==='MB')?'BL':r==='OH'?'BM':'BR'}
+  if(f)return r==='S'?'FR':r==='OH'?'FL':'FM';return r==='S'?'BR':r==='OH'?'BM':'BL';
+}
+function recvPos(sys,rot,p,lu){
+  if(sys==='5-1')return R51[rot][p.id];
+  if(sys==='6-0')return R60[p.zone];
+  const fz=lu.find(q=>q.id===setterOf(sys,lu)).zone;return R42[fz][p.zone];
+}
+function passersOf(sys,lu){const s=setterOf(sys,lu);return sys==='5-1'?['OH1','OH2','L']:lu.map(p=>p.id).filter(i=>i!==s)}
+function formation(sys,rot,phase){
+  const lu=lineup(sys,rot),setter=setterOf(sys,lu);
+  const pl=onCourt(sys,rot,phase==='serve');
+  return pl.map(p=>{
+    let pos;
+    if(phase==='recv')pos=recvPos(sys,rot,p,lu);
+    else if(phase==='serve'&&p.zone===1)pos=SERVEPOS;
+    else pos=SLOT[slotOf(sys,p,lu)];
+    return{id:p.id,zone:p.zone,x:pos[0],y:pos[1],setter:p.id===setter,slot:SLOT[slotOf(sys,p,lu)]};
+  });
+}
+function check(toks){
+  const P={};toks.forEach(t=>P[t.zone]=t);const v=[],ok=[];
+  DEPTH.forEach(([f,b])=>(P[b].y>P[f].y?ok:v).push({a:P[f],b:P[b],t:'d'}));
+  SIDE.forEach(([l,r])=>(P[l].x<P[r].x?ok:v).push({a:P[l],b:P[r],t:'s'}));
+  return{v,ok};
+}
+function vText(e){return e.t==='d'?`${nm(e.b.id)} στη ζώνη ${e.b.zone} πρέπει να είναι πιο πίσω από ${NAME[e.a.id]} (ζώνη ${e.a.zone}).`:`${nm(e.a.id)} στη ζώνη ${e.a.zone} πρέπει να είναι αριστερότερα από ${NAME[e.b.id]} (ζώνη ${e.b.zone}).`}
+
+// ---------- court drawing ----------
+const svg=$('#court'),TL=$('#toks'),LL=$('#lines'),AL=$('#arrows'),ZT=$('#zt');
+$('#zn').innerHTML=Object.entries(ZC).map(([z,[x,y]])=>`<text x="${x}" y="${y+(FRONT(+z)?.95:.9)}">${z}</text>`).join('');
+let cur={};
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e}
+function tokColor(t){return t.id==='L'?['#141414','#fff','#fff']:t.setter?['#ffc531','#1b1012','#8e0b1f']:['#fff','#1b1012','#8e0b1f']}
+function drawTokens(list){
+  const ids=new Set(list.map(t=>t.id));
+  [...TL.children].forEach(g=>{if(!ids.has(g.dataset.id))g.remove()});
+  list.forEach(t=>{
+    let g=TL.querySelector(`[data-id="${t.id}"]`);const [f,ink,ring]=tokColor(t);
+    if(!g){g=el('g',{class:'tok','data-id':t.id});g.innerHTML=`<circle r=".72" fill="transparent"/><ellipse cx=".06" cy=".1" rx=".5" ry=".46" fill="rgba(0,0,0,.28)"/><circle class="c" r=".5" stroke-width=".09"/><text class="l" y=".15" text-anchor="middle" font-size=".44" font-weight="800" font-family="Fira Sans Condensed,sans-serif"></text>`;TL.appendChild(g);g.setAttribute('transform',`translate(${t.x} ${t.y})`);t._new=1}
+    const c=g.querySelector('.c');c.setAttribute('fill',f);c.setAttribute('stroke',t.bad?'#ffe600':ring);c.setAttribute('stroke-width',t.bad?'.14':'.09');
+    const l=g.querySelector('.l');l.textContent=LABEL[t.id];l.setAttribute('fill',ink);
+    g.querySelector('title')?.remove();const ti=el('title',{});ti.textContent=`${nm(t.id)}, ζώνη ${t.zone}`;g.appendChild(ti);
+  });
+}
+function place(){Object.values(cur).forEach(t=>{const g=TL.querySelector(`[data-id="${t.id}"]`);g&&g.setAttribute('transform',`translate(${t.x.toFixed(3)} ${t.y.toFixed(3)})`)})}
+let anim=0;
+function setTokens(list,animate=true,after){
+  const from={};Object.values(cur).forEach(t=>from[t.id]=[t.x,t.y]);
+  const next={};list.forEach(t=>next[t.id]={...t});
+  cur=next;drawTokens(list);
+  const id=++anim;
+  if(!animate||RM){place();after&&after();return}
+  const t0=performance.now(),D=520;
+  const tgt={};list.forEach(t=>tgt[t.id]=[t.x,t.y]);
+  const step=n=>{if(id!==anim)return;let k=Math.min(1,(n-t0)/D);k=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+    for(const i in cur){const a=from[i]||tgt[i],b=tgt[i];cur[i].x=a[0]+(b[0]-a[0])*k;cur[i].y=a[1]+(b[1]-a[1])*k}
+    place();overlay();if(k<1)requestAnimationFrame(step);else after&&after()};
+  requestAnimationFrame(step);
+}
+let showLines=true,lineMode='recv',arrowsOn=[];
+function overlay(){
+  LL.innerHTML='';AL.innerHTML='';
+  const list=Object.values(cur);
+  if(lineMode==='recv'&&list.length===6){
+    const r=check(list);
+    if(showLines)r.ok.forEach(e=>LL.appendChild(el('line',{x1:e.a.x,y1:e.a.y,x2:e.b.x,y2:e.b.y,stroke:'#fff','stroke-width':'.05','stroke-dasharray':'.14 .12',opacity:'.55'})));
+    r.v.forEach(e=>LL.appendChild(el('line',{x1:e.a.x,y1:e.a.y,x2:e.b.x,y2:e.b.y,stroke:'#ffe600','stroke-width':'.13'})));
+    const bad=new Set(r.v.flatMap(e=>[e.a.id,e.b.id]));
+    TL.querySelectorAll('.tok').forEach(g=>{const c=g.querySelector('.c'),t=cur[g.dataset.id];if(!t)return;c.setAttribute('stroke',bad.has(t.id)?'#ffe600':tokColor(t)[2]);c.setAttribute('stroke-width',bad.has(t.id)?'.14':'.09')});
+  }else TL.querySelectorAll('.tok').forEach(g=>{const t=cur[g.dataset.id];if(!t)return;const c=g.querySelector('.c');c.setAttribute('stroke',tokColor(t)[2]);c.setAttribute('stroke-width','.09')});
+  arrowsOn.forEach(([a,b])=>{const t=cur[a];if(!t)return;const dx=b[0]-t.x,dy=b[1]-t.y,d=Math.hypot(dx,dy);if(d<1)return;
+    AL.appendChild(el('line',{x1:t.x+dx/d*.62,y1:t.y+dy/d*.62,x2:b[0]-dx/d*.25,y2:b[1]-dy/d*.25,stroke:'#fff','stroke-width':'.07','stroke-dasharray':'.2 .12','marker-end':'url(#ah)'}))});
+}
+// dragging
+let dragOn=false,drag=null;
+function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener('pointerdown',e=>{if(!dragOn)return;const g=e.target.closest('.tok');if(!g)return;const t=cur[g.dataset.id];const p=svgPt(e);drag={t,dx:t.x-p.x,dy:t.y-p.y};svg.setPointerCapture(e.pointerId);TL.appendChild(g);e.preventDefault()});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(e);drag.t.x=Math.max(.3,Math.min(8.7,p.x+drag.dx));drag.t.y=Math.max(.35,Math.min(8.7,p.y+drag.dy));place();overlay();if(st.tab==='build')pzLive()});
+const endDrag=()=>{if(drag){drag=null;if(st.tab==='build')pzLive()}};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+// zone taps
+function zoneTaps(on,cb){ZT.innerHTML='';TL.style.pointerEvents=on?'none':'';if(!on)return;
+  Object.entries(ZC).forEach(([z,[x,y]])=>{const r=el('rect',{class:'ztap',x:x-1.5,y:FRONT(+z)?0:3,width:3,height:FRONT(+z)?3:6,'data-z':z,tabindex:'0',role:'button','aria-label':'Ζώνη '+z});
+    r.addEventListener('click',()=>cb(+z));r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cb(+z)}});ZT.appendChild(r)})}
+
+// ---------- state ----------
+let saved={};try{saved=JSON.parse(localStorage.getItem('rotlab')||'{}')}catch(e){}
+const st={tab:'learn',sys:saved.sys||'5-1',rot:saved.rot||1,phase:'recv',best:saved.best||0};
+const save=()=>{try{localStorage.setItem('rotlab',JSON.stringify({sys:st.sys,rot:st.rot,best:st.best}))}catch(e){}};
+const SIDE_EL=$('#side'),CAP=$('#cap');
+const seg=(name,opts,val)=>`<div class="seg${name==='rot'?' num':''}" role="group">${opts.map(([v,l])=>`<button type="button" data-${name}="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join('')}</div>`;
+const SYSOPTS=[['6-0','6-0'],['4-2','4-2'],['5-1','5-1'],['aias','Αίας']];
+const ROTORDER=[1,6,5,4,3,2];
+
+// ---------- learn ----------
+function moveTgt(sys){const[x,y]=tgtOf(sys);const g=$('#tgt');g.querySelector('circle').setAttribute('cx',x);const t=g.querySelector('text');t.setAttribute('x',sys==='aias'?x-.55:x+.55);t.setAttribute('text-anchor',sys==='aias'?'end':'start')}
+function learn(animate=true){
+  moveTgt(st.sys);dragOn=false;svg.classList.remove('drag');zoneTaps(false);$('#tgt').style.display='';
+  const {sys,rot,phase}=st,lu=lineup(sys,rot),setter=setterOf(sys,lu),f=formation(sys,rot,phase);
+  const front=lu.filter(p=>FRONT(p.zone)&&p.id!==setter).length;
+  const server=onCourt(sys,rot,true).find(p=>p.zone===1).id;
+  const pas=passersOf(sys,lu);
+  lineMode=phase==='recv'?'recv':'none';
+  arrowsOn=phase==='recv'?[[setter,tgtOf(sys)]]:phase==='serve'?[[server,SLOT[slotOf(sys,{id:server,zone:1},lu)]]]:[];
+  let tip;
+  if(phase==='recv')tip=sys==='5-1'?T51[rot]:sys==='aias'?TA[lu.find(p=>p.id===setter).zone]:sys==='4-2'?T42[lu.find(p=>p.id===setter).zone]:T60;
+  else if(phase==='serve')tip=`${nm(server)} σερβίρει και μετά τρέχει στη θέση του (βέλος). Με τους κανονισμούς FIVB 2025–2028 η ομάδα που σερβίρει δεν κάνει λάθος θέσης, οπότε οι υπόλοιποι στέκονται ήδη στις θέσεις ειδίκευσης.`+(sys==='5-1'&&/^MB/.test(server)?' Ο λίμπερο δεν σερβίρει, γι’ αυτό εδώ σερβίρει ο κεντρικός και ο λίμπερο βγαίνει.':'');
+  else tip=sys==='aias'?'Μόλις ξεκινήσει η φάση, ο μπροστινός πασαδόρος πηγαίνει στη ζώνη 3 για την πάσα. Οι άλλοι δύο μπροστινοί (κεντρικός και ακραίος) επιτίθενται από τις ζώνες 4 και 2, ο καθένας από την πλευρά που είναι πιο κοντά. Οι πίσω παίκτες μένουν στις ζώνες τους.':sys==='6-0'?'Στο 6-0 δεν γίνονται αλλαγές θέσεων: ο καθένας παίζει στη ζώνη του και ο παίκτης της ζώνης 3 βγαίνει για πάσα.':sys==='5-1'?'Μόλις ξεκινήσει η φάση γίνεται η αλλαγή (switch). Μπροστά: ακραίος αριστερά, κεντρικός στη μέση, πασαδόρος ή διαγώνιος δεξιά. Πίσω: λίμπερο στη 5, ακραίος στη 6 (pipe), πασαδόρος ή διαγώνιος στη 1.':'Μόλις ξεκινήσει η φάση γίνεται η αλλαγή. Μπροστά: ο πασαδόρος δεξιά για να πασάρει, ακραίος αριστερά, κεντρικός στη μέση. Πίσω: ο δεύτερος πασαδόρος στη 1, ακραίος στη 6, κεντρικός στη 5.';
+  SIDE_EL.innerHTML=`<h2>Μάθε τις περιστροφές</h2><p class="lead">${SYSINFO[sys]}</p>
+  <p class="lbl">Σύστημα</p><div class="row">${seg('sys',SYSOPTS,sys)}</div>
+  <p class="lbl">${RLBL[sys]}</p><div class="row">${seg('rot',ROTORDER.map(z=>[z,z]),rot)}<button type="button" class="btn" id="spin">Περιστροφή ↻</button></div>
+  <p class="lbl">Φάση</p><div class="row">${seg('phase',[['recv','Υποδοχή'],['serve','Σερβίρουμε'],['base','Θέσεις ειδίκευσης']],phase)}</div>
+  ${phase==='recv'?`<label class="chk"><input type="checkbox" id="ln" ${showLines?'checked':''}> Δείξε τις γραμμές του κανόνα θέσης</label>`:''}
+  <dl class="facts"><dt>Επιθετικοί μπροστά</dt><dd>${front}</dd><dt>Πασάρει</dt><dd>${nm(setter)}</dd><dt>Υποδοχή</dt><dd>${pas.map(i=>LABEL[i]).join(', ')}</dd><dt>Σερβίρει</dt><dd>${nm(server)}</dd></dl>
+  <div class="tip"><p>${tip}</p></div>
+  <div class="legend"><span><i class="dot" style="background:#ffc531"></i>πασαδόρος που πασάρει</span><span><i class="dot" style="background:#141414"></i>λίμπερο</span>${phase==='recv'?'<span><i class="dot" style="background:#ffe600;border-color:#ffe600"></i>λάθος θέσης</span>':''}</div>`;
+  CAP.textContent=phase==='recv'?'Οι λευκές διακεκομμένες γραμμές ενώνουν τους παίκτες που ελέγχονται μεταξύ τους. Π πασαδόρος, Δ διαγώνιος, Α ακραίος, Κ κεντρικός, Λ λίμπερο.':'Π πασαδόρος, Δ διαγώνιος, Α ακραίος, Κ κεντρικός, Λ λίμπερο.';
+  setTokens(f,animate);overlay();save();
+}
+
+// ---------- build (puzzle) ----------
+let pz=null;
+function pzNew(sys,rot){
+  pz={sys:sys||['6-0','4-2','5-1','aias'][Math.floor(Math.random()*4)],rot:rot||1+Math.floor(Math.random()*6),done:false};
+  build(true,true);
+}
+function pzEval(){
+  const list=Object.values(cur),lu=lineup(pz.sys,pz.rot),setter=setterOf(pz.sys,lu),pas=passersOf(pz.sys,lu);
+  const r=check(list);
+  const c2=pas.every(i=>cur[i].y>=3.5&&cur[i].y<=7.5);
+  const hid=list.filter(t=>FRONT(t.zone)&&!pas.includes(t.id));
+  const c3=hid.every(t=>t.y<=2.5);
+  const T=tgtOf(pz.sys),sd=Math.hypot(cur[setter].x-T[0],cur[setter].y-T[1]);
+  return{legal:!r.v.length,v:r.v,c2,c3,c4:Math.round(sd*10)/10<=5.5,sd,pas,hid,setter};
+}
+function pzLive(){const e=pzEval();const b=$('#pzlive');if(b)b.innerHTML=e.legal?'<span class="good">Νόμιμη θέση μέχρι στιγμής.</span>':`<span class="bad">${e.v.length} ${e.v.length===1?'παράβαση':'παραβάσεις'}: ${vText(e.v[0])}</span>`}
+function build(animate=true,reset=false){
+  dragOn=true;svg.classList.add('drag');zoneTaps(false);$('#tgt').style.display='';
+  if(!pz){pzNew(st.sys,st.rot);return}
+  moveTgt(pz.sys);
+  const lu=lineup(pz.sys,pz.rot),setter=setterOf(pz.sys,lu),pas=passersOf(pz.sys,lu);
+  lineMode='recv';arrowsOn=[];
+  SIDE_EL.innerHTML=`<h2>Στήσε την υποδοχή</h2><p class="lead">Σύρε τους παίκτες για να στήσεις υποδοχή χωρίς λάθος θέσης. Ο αντίπαλος σερβίρει.</p>
+  <p class="lbl">Σύστημα</p><div class="row">${seg('psys',SYSOPTS,pz.sys)}</div>
+  <p class="lbl">${RLBL[pz.sys]}</p><div class="row">${seg('prot',ROTORDER.map(z=>[z,z]),pz.rot)}</div>
+  <div class="tip"><p><b>Αποστολή:</b> υποδοχή κάνουν ${pas.map(i=>LABEL[i]).join(', ')} (3,5 έως 7,5 μ. από το φιλέ). ${pz.sys==='5-1'?'Οι μπροστινοί που δεν κάνουν υποδοχή μένουν στο φιλέ. ':''}${nm(setter)} πρέπει να φτάνει γρήγορα στον στόχο πάσας (έως 5,5 μ.).</p></div>
+  <p id="pzlive" class="fb"></p>
+  <div class="row"><button type="button" class="btn" id="pzcheck">Έλεγχος</button><button type="button" class="btn ghost" id="pzsol">Δείξε μια λύση</button><button type="button" class="btn ghost" id="pznew">Νέα πρόκληση</button></div>
+  <div id="pzres"></div>
+  <label class="chk"><input type="checkbox" id="ln" ${showLines?'checked':''}> Δείξε τις γραμμές του κανόνα θέσης</label>`;
+  CAP.textContent='Κίτρινη γραμμή σημαίνει λάθος θέσης ανάμεσα σε δύο παίκτες. Αριστερά και δεξιά όπως τα βλέπεις μέσα από το γήπεδό σου, με το φιλέ μπροστά.';
+  if(reset){const pl=onCourt(pz.sys,pz.rot,false);setTokens(pl.map(p=>({id:p.id,zone:p.zone,x:ZC[p.zone][0],y:ZC[p.zone][1],setter:p.id===setter})),animate,pzLive)}
+  overlay();pzLive();
+}
+function pzCheck(){
+  const e=pzEval();const stars=e.legal?[e.c2,e.c3,e.c4].filter(Boolean).length:0;
+  const it=(ok,t)=>`<li><b class="${ok?'good':'bad'}">${ok?'✓':'✗'}</b><span>${t}</span></li>`;
+  $('#pzres').innerHTML=`<div class="stars" aria-label="${stars} από 3 αστέρια">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><ul class="res">
+  ${it(e.legal,e.legal?'Καμία παράβαση θέσης.':e.v.map(vText).join(' '))}
+  ${it(e.c2,'Οι παίκτες υποδοχής είναι 3,5 έως 7,5 μ. από το φιλέ.')}
+  ${it(e.c3,e.hid.length?'Οι μπροστινοί που δεν κάνουν υποδοχή είναι κοντά στο φιλέ.':'Κανένας μπροστινός δεν χρειάζεται να κρυφτεί.')}
+  ${it(e.c4,`Ο πασαδόρος απέχει ${e.sd.toFixed(1).replace('.',',')} μ. από τον στόχο.`)}</ul>`;
+}
+function pzSolution(){
+  const f=formation(pz.sys,pz.rot,'recv');setTokens(f,true,()=>{pzLive();pzCheck()});
+}
+
+// ---------- quiz ----------
+let qz=null;
+const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)];
+function rotInfo(sys,rot){return sys==='6-0'?`ο παίκτης 1 είναι στη ζώνη ${rot}`:(sys==='4-2'||sys==='aias')?`ο πασαδόρος 1 (Π1) είναι στη ζώνη ${rot}`:`ο πασαδόρος είναι στη ζώνη ${rot}`}
+function miniGrid(sys,rot,serving){const pl=onCourt(sys,rot,serving);const by={};pl.forEach(p=>by[p.zone]=p.id);return`<div class="mini">${[4,3,2,5,6,1].map(z=>`<div><small>ζώνη ${z}</small><b>${LABEL[by[z]]}</b></div>`).join('')}</div>`}
+function genQ(){
+  const sys=pick(['6-0','4-2','5-1','5-1','aias']),rot=1+R(6),type=pick(['legal','legal','legal','zone','rot','serve','who']);
+  const lu=lineup(sys,rot);const q={sys,rot,type};
+  if(type==='legal'){
+    let f=formation(sys,rot,'recv').map(t=>({...t}));q.bad=Math.random()<.55;
+    if(q.bad){for(let n=0;n<20;n++){const g=f.map(t=>({...t})),P={};g.forEach(t=>P[t.zone]=t);
+      if(Math.random()<.5){const[a,b]=pick(DEPTH);if(P[a].y+.5<=8.7&&Math.random()<.5)P[a].y=Math.min(8.7,P[b].y+.4);else P[b].y=Math.max(.35,P[a].y-.35)}
+      else{const[l,r]=pick(SIDE);if(P[r].x+.5<=8.7)P[l].x=P[r].x+.45;else P[r].x=P[l].x-.45}
+      if(check(g).v.length){f=g;break}}}
+    q.toks=f;q.text=`Υποδοχή, ${SN[sys]}: ${rotInfo(sys,rot)}. Είναι νόμιμη η θέση της ομάδας τη στιγμή του σερβίς;`;q.opts=['Νόμιμη','Λάθος θέσης'];q.ans=check(f).v.length?1:0;
+  }else if(type==='zone'){
+    const p=pick(lu.filter(x=>x.zone!==rot||sys==='6-0'?x.id!==lu[0].id:true));q.who=p.id;q.ans=p.zone;q.text=`${SN[sys]}: ${rotInfo(sys,rot)}. Σε ποια ζώνη είναι ${NAME[p.id]==='λίμπερο'?'ο':'ο'} ${NAME[p.id]} (${LABEL[p.id]}); Πάτησε τη ζώνη στο γήπεδο.`;q.tap=true;
+  }else if(type==='rot'){
+    const p=pick(lu),k=1+R(3);q.who=p.id;q.from=p.zone;q.k=k;q.ans=rotZ(p.zone,k);q.text=`${cap(NAME[p.id])} (${LABEL[p.id]}) είναι στη ζώνη ${p.zone}. Η ομάδα κερδίζει ${k===1?'μία φορά':k===2?'δύο φορές':'τρεις φορές'} το σερβίς από τον αντίπαλο. Σε ποια ζώνη θα βρεθεί; Πάτησε τη ζώνη.`;q.tap=true;
+  }else if(type==='serve'){
+    const nx=rotZ(rot,1),srv=onCourt(sys,nx,true).find(p=>p.zone===1).id;
+    q.text=`${SN[sys]}: ${rotInfo(sys,rot)} και η ομάδα κάνει υποδοχή. Κερδίζει τον πόντο. Ποιος πάει για σερβίς;`;
+    const ids=ROLES[sys];q.opts=[srv,...ids.filter(i=>i!==srv).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);q.ans=q.opts.indexOf(srv);q.optL=q.opts.map(nm);q.toks=formation(sys,rot,'recv');
+  }else{
+    q.toks=lineup(sys,rot).map(p=>({id:p.id,zone:p.zone,x:ZC[p.zone][0],y:ZC[p.zone][1],setter:false}));
+    if(sys==='5-1'){const n=FRONT(rot)?2:3;q.text=`Στο 5-1 ${rotInfo(sys,rot)}. Πόσοι επιθετικοί υπάρχουν στην μπροστινή γραμμή;`;q.opts=['2','3'];q.ans=n===2?0:1}
+    else{const s=setterOf(sys,lu);q.text=`${SN[sys]}: ${rotInfo(sys,rot)}. Ποιος πασάρει σε αυτή την περιστροφή;`;const ids=(sys==='4-2'||sys==='aias')?['S1','S2']:[s,...ROLES[sys].filter(i=>i!==s).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);q.opts=ids;q.optL=ids.map(nm);q.ans=ids.indexOf(s)}
+  }
+  return q;
+}
+function quizStart(){qz={n:0,score:0,streak:0,q:null};quizNext()}
+function quizNext(){qz.n++;qz.q=genQ();qz.done=false;quiz()}
+function quiz(){
+  dragOn=false;svg.classList.remove('drag');arrowsOn=[];
+  if(!qz){quizStart();return}
+  const q=qz.q;$('#tgt').style.display='none';
+  if(q.toks){lineMode=qz.done&&q.type==='legal'?'recv':'none';setTokens(q.toks,false)}
+  else if(q.type==='zone'){const p=lineup(q.sys,q.rot).find(x=>x.id===q.who);lineMode='none';setTokens(qz.done?onCourt(q.sys,q.rot,false).filter(x=>x.id!=='L').concat(q.sys==='5-1'?[]:[]).map(x=>({id:x.id,zone:x.zone,x:ZC[x.zone][0],y:ZC[x.zone][1],setter:false})):[],false)}
+  else{lineMode='none';const t={id:q.who,zone:qz.done?q.ans:q.from,x:ZC[qz.done?q.ans:q.from][0],y:ZC[qz.done?q.ans:q.from][1]};setTokens([t],qz.done)}
+  overlay();
+  zoneTaps(q.tap&&!qz.done,quizAnswer);
+  const opts=q.opts?`<div class="ans">${q.opts.map((o,i)=>`<button type="button" data-a="${i}" ${qz.done?'disabled':''} class="${qz.done&&i===q.ans?'right':qz.done&&i===qz.pick?'wrong':''}">${q.optL?q.optL[i]:o}</button>`).join('')}</div>`:'';
+  SIDE_EL.innerHTML=`<h2>Κουίζ</h2><div class="score"><span>Ερώτηση <b>${Math.min(qz.n,10)}/10</b></span><span>Σωστές <b>${qz.score}</b></span><span>Σερί <b>${qz.streak}</b></span><span>Ρεκόρ <b>${st.best}/10</b></span></div>
+  <p class="q">${q.text}</p>${q.type==='legal'?miniGrid(q.sys,q.rot,false):''}${opts}${q.tap&&!qz.done?'<p class="cap">Πάτησε μία από τις 6 ζώνες στο γήπεδο.</p>':''}
+  ${qz.done?`<p class="fb ${qz.ok?'good':'bad'}">${qz.ok?'Σωστό!':'Όχι ακριβώς.'} ${qz.why}</p><div class="row"><button type="button" class="btn" id="qnext">${qz.n>=10?'Δες το αποτέλεσμα':'Επόμενη'}</button></div>`:''}`;
+  CAP.textContent=q.type==='legal'?'Θυμήσου: συγκρίνονται μόνο μπροστινός με τον πίσω του και γείτονες στην ίδια γραμμή.':'Το φιλέ είναι πάνω. Ζώνες 4-3-2 μπροστά, 5-6-1 πίσω.';
+}
+function quizAnswer(a){
+  if(qz.done)return;const q=qz.q;qz.pick=a;qz.ok=a===q.ans;qz.done=true;
+  if(qz.ok){qz.score++;qz.streak++}else qz.streak=0;
+  if(q.type==='legal'){const v=check(q.toks).v;qz.why=v.length?vText(v[0]):'Κάθε πίσω παίκτης είναι πιο πίσω από τον μπροστινό του και η σειρά αριστερά-δεξιά τηρείται.'}
+  else if(q.type==='zone')qz.why=`${cap(NAME[q.who])} είναι στη ζώνη ${q.ans}. Η σειρά της περιστροφής φαίνεται τώρα στο γήπεδο.`;
+  else if(q.type==='rot')qz.why=`Κάθε φορά που κερδίζεις το σερβίς πας μία ζώνη δεξιόστροφα: ${[q.from,...[1,2,3].slice(0,q.k).map(i=>rotZ(q.from,i))].join(' → ')}.`;
+  else if(q.type==='serve')qz.why=`Πρώτα γίνεται περιστροφή: ο παίκτης της ζώνης 2 περνά στη ζώνη 1 και σερβίρει, δηλαδή ${NAME[q.opts[q.ans]]}.${q.sys==='5-1'&&/^MB/.test(q.opts[q.ans])?' Ο λίμπερο βγαίνει, γιατί δεν σερβίρει.':''}`;
+  else qz.why=q.sys==='aias'?'Στο Σύστημα Αίας, όπως στο 4-2, πασάρει ο πασαδόρος της μπροστινής γραμμής, από τη ζώνη 3.':q.sys==='5-1'?(q.ans===0?'Ο πασαδόρος είναι μπροστά, άρα δύο επιθετικοί στο φιλέ.':'Ο πασαδόρος είναι πίσω, άρα τρεις επιθετικοί στο φιλέ.'):q.sys==='4-2'?'Πασάρει ο πασαδόρος που βρίσκεται στη μπροστινή γραμμή (ζώνες 2, 3, 4).':'Στο 6-0 πασάρει ο παίκτης της ζώνης 3.';
+  quiz();
+}
+function quizEnd(){
+  if(qz.score>st.best){st.best=qz.score;save()}
+  zoneTaps(false);setTokens([],false);overlay();
+  SIDE_EL.innerHTML=`<h2>Τέλος γύρου</h2><p class="q">Βρήκες <b>${qz.score} από 10</b>. ${qz.score>=9?'Ξέρεις τις περιστροφές σαν διαιτητής.':qz.score>=6?'Πολύ καλά. Λίγη εξάσκηση ακόμα στο «Στήσε την υποδοχή».':'Δες ξανά την ενότητα «Μάθε τις περιστροφές» και ξαναπροσπάθησε.'}</p><p class="lead">Ρεκόρ σε αυτή τη συσκευή: ${st.best}/10</p><div class="row"><button type="button" class="btn" id="qagain">Νέος γύρος</button></div>`;
+  qz=null;
+}
+
+// ---------- routing & events ----------
+const TABS={learn:'mathe',build:'stise',quiz:'kouiz'};
+function show(tab){st.tab=tab;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',String(a.dataset.tab===tab)));
+  if(tab==='learn')learn(false);else if(tab==='build'){pz=null;build()}else{qz=null;quiz()}}
+function fromHash(){const h=location.hash.slice(1);const t=Object.keys(TABS).find(k=>TABS[k]===h);if(t)show(t);else if(!st.tab||!h)show('learn')}
+addEventListener('hashchange',fromHash);
+SIDE_EL.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.sys){st.sys=d.sys;learn()}
+  else if(d.rot){st.rot=+d.rot;learn()}
+  else if(d.phase){st.phase=d.phase;learn()}
+  else if(b.id==='spin'){st.rot=rotZ(st.rot,1);learn()}
+  else if(d.psys)pzNew(d.psys,pz.rot);
+  else if(d.prot)pzNew(pz.sys,+d.prot);
+  else if(b.id==='pzcheck')pzCheck();
+  else if(b.id==='pzsol')pzSolution();
+  else if(b.id==='pznew')pzNew();
+  else if(d.a!==undefined)quizAnswer(+d.a);
+  else if(b.id==='qnext'){if(qz.n>=10)quizEnd();else quizNext()}
+  else if(b.id==='qagain')quizStart();
+});
+SIDE_EL.addEventListener('change',e=>{if(e.target.id==='ln'){showLines=e.target.checked;overlay()}});
+window.__selftest=()=>{const out=[];for(const sys of['6-0','4-2','5-1','aias'])for(let r=1;r<=6;r++){const f=formation(sys,r,'recv');const c=check(f);if(c.v.length)out.push(sys+' P'+r+' illegal: '+c.v.map(vText).join(' '));
+  cur={};f.forEach(t=>cur[t.id]={...t});pz={sys,rot:r};const e=pzEval();if(!(e.c2&&e.c3&&e.c4))out.push(sys+' P'+r+' crit '+JSON.stringify({c2:e.c2,c3:e.c3,c4:e.c4,sd:e.sd}));
+  ['serve','base'].forEach(ph=>{const g=formation(sys,r,ph);if(g.length!==6||new Set(g.map(t=>t.x+','+t.y)).size!==6)out.push(sys+' P'+r+' '+ph+' bad slots')})}pz=null;return out};
+fromHash();
+window.claude?.hot?.snapshot?.(()=>({tab:st.tab,sys:st.sys,rot:st.rot,phase:st.phase}));
+}
+</script>
+</body>
+</html>
