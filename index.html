@@ -144,7 +144,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 28px;font-size:
           <tbody>
             <tr><td data-l="Σύστημα"><b>6-0</b></td><td data-l="Πασαδόροι">Όλοι. Πασάρει όποιος είναι στη ζώνη 3</td><td data-l="Επιθετικοί μπροστά">2</td><td data-l="Υποδοχή">5 παίκτες σε σχήμα W</td></tr>
             <tr><td data-l="Σύστημα"><b>4-2</b></td><td data-l="Πασαδόροι">2, αντικριστά στην περιστροφή. Πασάρει ο μπροστινός</td><td data-l="Επιθετικοί μπροστά">2</td><td data-l="Υποδοχή">5 παίκτες σε W</td></tr>
-            <tr><td data-l="Σύστημα"><b>5-1</b></td><td data-l="Πασαδόροι">1, παίζει και μπροστά και πίσω</td><td data-l="Επιθετικοί μπροστά">3 όταν ο πασαδόρος είναι πίσω, 2 όταν είναι μπροστά</td><td data-l="Υποδοχή">Συνήθως 3: 2 ακραίοι και λίμπερο</td></tr>
+            <tr><td data-l="Σύστημα"><b>5-1</b></td><td data-l="Πασαδόροι">1, παίζει και μπροστά και πίσω</td><td data-l="Επιθετικοί μπροστά">3 όταν ο πασαδόρος είναι πίσω, 2 όταν είναι μπροστά</td><td data-l="Υποδοχή">3 έως 5 παίκτες, ανάλογα με την περιστροφή</td></tr>
             <tr><td data-l="Σύστημα"><b>Αίας</b></td><td data-l="Πασαδόροι">2, όπως στο 4-2. Ο μπροστινός πασάρει από τη ζώνη 3</td><td data-l="Επιθετικοί μπροστά">2, από τις ζώνες 4 και 2</td><td data-l="Υποδοχή">5 παίκτες σε W</td></tr>
           </tbody>
         </table></div>
@@ -166,7 +166,7 @@ footer{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 28px;font-size:
 const $=s=>document.querySelector(s);
 const NS='http://www.w3.org/2000/svg';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ROLES={'5-1':['S','OH1','MB1','OP','OH2','MB2'],'4-2':['S1','OH1','MB1','S2','OH2','MB2'],'6-0':['P1','P2','P3','P4','P5','P6'],aias:['S1','OH1','MB1','S2','OH2','MB2']};
+const ROLES={'5-1':['S','OH1','MB2','OP','OH2','MB1'],'4-2':['S1','OH1','MB1','S2','OH2','MB2'],'6-0':['P1','P2','P3','P4','P5','P6'],aias:['S1','OH1','MB1','S2','OH2','MB2']};
 const SN={'6-0':'6-0','4-2':'4-2','5-1':'5-1',aias:'Σύστημα Αίας'};
 const tgtOf=sys=>sys==='aias'?[4.5,.6]:[6,.6];
 const LABEL={S:'Π',S1:'Π1',S2:'Π2',OP:'Δ',OH1:'Α1',OH2:'Α2',MB1:'Κ1',MB2:'Κ2',L:'Λ',P1:'1',P2:'2',P3:'3',P4:'4',P5:'5',P6:'6'};
@@ -180,24 +180,24 @@ const ZC={4:[1.5,1.6],3:[4.5,1.6],2:[7.5,1.6],5:[1.5,6.2],6:[4.5,6.2],1:[7.5,6.2
 const DEPTH=[[4,5],[3,6],[2,1]],SIDE=[[4,3],[3,2],[5,6],[6,1]];
 // serve-receive formations (x: 0 left to 9 right, y: 0 at net to 9 end line), all legal
 const R51={
- 1:{OP:[1,.9],MB1:[4.5,.8],OH1:[7,4.6],OH2:[1.8,5.2],L:[4.5,5.6],S:[8.3,5]},
- 6:{OH2:[1.6,4.8],OP:[5.4,.8],MB1:[8.2,.8],L:[4.3,5.6],S:[5.9,1.7],OH1:[7.3,5.2]},
- 5:{MB2:[1,.8],OH2:[2,4.6],OP:[8.2,.8],S:[3.4,1.6],OH1:[4.6,5.6],L:[7.2,5.3]},
- 4:{S:[3.6,.6],MB2:[4.8,.8],OH2:[7,4.7],OH1:[1.8,5.3],L:[4.5,5.6],OP:[8.4,6.6]},
- 3:{OH1:[1.8,4.7],S:[5.6,.6],MB2:[8,.8],L:[4.2,5.5],OP:[5.8,7.4],OH2:[7.3,5.3]},
- 2:{MB1:[1,.8],OH1:[2,4.6],S:[7.4,.6],OP:[1.2,6.9],OH2:[4.6,5.6],L:[7.3,5.3]}};
+ 2:{S:[7.6,.8],OH1:[5.5,1.7],MB2:[1.3,3],OP:[1.9,7],OH2:[5.2,6.9],MB1:[7.6,6.9]},
+ 1:{MB2:[5.2,1.7],OP:[1.2,2.4],OH1:[7.1,5.2],OH2:[2.6,6.1],MB1:[5.7,6.3],S:[7.9,6.9]},
+ 6:{OP:[5.7,.6],S:[6.7,1.6],MB2:[8.1,3.3],OH2:[2.4,5.3],MB1:[5.5,6],OH1:[7.7,5.8]},
+ 5:{MB1:[1.3,.65],S:[2.5,2.1],OP:[7.6,3.1],OH2:[2.6,5.8],OH1:[5.1,6.2],MB2:[7.1,6]},
+ 4:{S:[4.3,1],MB1:[5.7,2],OH2:[8.1,3.6],OH1:[1.5,6.2],MB2:[5.2,6.2],OP:[7.5,6.2]},
+ 3:{S:[5.4,1],MB1:[7.7,3.7],OH1:[1.3,4],MB2:[3.2,6.6],OP:[5.7,6.5],OH2:[7.7,6.5]}};
 const R42={4:{4:[3.4,.6],3:[5,3.8],2:[7.8,3.8],5:[1.2,4],6:[3,6.8],1:[6.4,6.8]},
  3:{4:[1.2,3.8],3:[5.4,.6],2:[7.8,3.8],5:[3,6.8],6:[4.6,4.2],1:[6.4,6.8]},
  2:{4:[1.2,3.8],3:[4.5,4],2:[7.4,.6],5:[2.8,6.8],6:[6.2,6.8],1:[7.8,3.8]}};
 const R60={3:[4.5,.8],4:[1.2,3.8],2:[7.8,3.8],6:[4.5,4.2],5:[2.6,6.8],1:[6.4,6.8]};
 const SLOT={FL:[1.3,1.3],FM:[4.5,1.1],FR:[7.7,1.3],BL:[1.5,6.6],BM:[4.5,7.7],BR:[7.5,6.6]};
 const SERVEPOS=[7.6,9.85];
-const T51={1:'Ο πασαδόρος ξεκινά από τη ζώνη 1. Πρέπει να μείνει πιο πίσω από τον ακραίο της ζώνης 2 και δεξιότερα από τον λίμπερο, γι’ αυτό κρύβεται πίσω δεξιά και με το σερβίς τρέχει στον στόχο. Ο διαγώνιος περιμένει στο φιλέ αριστερά. Τρεις επιθετικοί μπροστά.',
- 6:'Ο πασαδόρος (ζώνη 6) μπαίνει ακριβώς πίσω από τον διαγώνιο της ζώνης 3 και βγαίνει αμέσως στο φιλέ. Ο ακραίος της ζώνης 4 κατεβαίνει για υποδοχή, πιο μπροστά από τον λίμπερο της ζώνης 5. Τρεις επιθετικοί μπροστά.',
- 5:'Ο πασαδόρος (ζώνη 5) κρύβεται πίσω από τον κεντρικό της ζώνης 4 και κόβει διαγώνια στο φιλέ. Ο ακραίος της ζώνης 3 παίρνει υποδοχή αριστερά, αλλά πρέπει να μείνει πιο μπροστά από τον ακραίο της ζώνης 6. Τρεις επιθετικοί μπροστά.',
- 4:'Ο πασαδόρος είναι μπροστά, άρα μόνο δύο επιθετικοί στο φιλέ (κεντρικός και ακραίος). Στέκεται αριστερά από τον κεντρικό και τρέχει κατά μήκος του φιλέ. Ο διαγώνιος κρύβεται βαθιά δεξιά και επιτίθεται από πίσω.',
- 3:'Ο πασαδόρος στη ζώνη 3 είναι ήδη στο φιλέ, δίπλα στον στόχο. Ο διαγώνιος (ζώνη 6) κρύβεται βαθιά, πίσω από τον πασαδόρο και ανάμεσα σε λίμπερο και ακραίο. Δύο επιθετικοί μπροστά.',
- 2:'Ο πασαδόρος στη ζώνη 2 είναι πάνω στον στόχο. Ο ακραίος της ζώνης 3 παίρνει υποδοχή αριστερά, πιο μπροστά από τον ακραίο της ζώνης 6. Ο διαγώνιος κρύβεται πίσω αριστερά και επιτίθεται από τη ζώνη 1. Δύο επιθετικοί μπροστά.'};
+const T51={2:'Ο πασαδόρος είναι μπροστά, στη ζώνη 2, πάνω στον στόχο. Ο Α1 μένει κοντά στο φιλέ και ο Κ2 στη γραμμή επίθεσης. Υποδοχή κάνουν οι τρεις πίσω: Δ, Α2 και Κ1. Δύο επιθετικοί μπροστά.',
+ 1:'Ο πασαδόρος ξεκινά πίσω δεξιά (ζώνη 1), πιο πίσω από τον Α1 της ζώνης 2, και με το σερβίς τρέχει στον στόχο. Ο Δ και ο Κ2 μένουν μπροστά. Υποδοχή κάνουν Α2, Κ1 και Α1. Τρεις επιθετικοί μπροστά.',
+ 6:'Ο πασαδόρος (ζώνη 6) κρύβεται ακριβώς πίσω από τον Δ, που είναι στο φιλέ, και βγαίνει αμέσως για πάσα. Ο Κ2 περιμένει δεξιά στη γραμμή επίθεσης. Υποδοχή κάνουν Α2, Κ1 και Α1. Τρεις επιθετικοί μπροστά.',
+ 5:'Ο πασαδόρος (ζώνη 5) στέκεται πίσω από τον Κ1, που είναι στο φιλέ αριστερά, και κόβει διαγώνια προς τον στόχο. Ο Δ περιμένει δεξιά στη γραμμή επίθεσης. Υποδοχή κάνουν Α2, Α1 και Κ2. Τρεις επιθετικοί μπροστά.',
+ 4:'Ο πασαδόρος είναι μπροστά, στη ζώνη 4, κοντά στο φιλέ με τον Κ1 δεξιά του, και με το σερβίς πηγαίνει στον στόχο. Ο Α2 στέκεται δεξιά, λίγο πίσω από τη γραμμή επίθεσης, και βοηθά στην υποδοχή μαζί με Α1, Κ2 και Δ. Δύο επιθετικοί μπροστά.',
+ 3:'Ο πασαδόρος είναι στη ζώνη 3, κοντά στο φιλέ. Ο Α1 αριστερά και ο Κ1 δεξιά κατεβαίνουν λίγο πίσω από τη γραμμή επίθεσης. Πίσω στέκονται Κ2, Δ και Α2. Δύο επιθετικοί μπροστά.'};
 const T42={4:'Ο μπροστινός πασαδόρος είναι στη ζώνη 4. Στέκεται στο φιλέ, αριστερά από τον παίκτη της ζώνης 3, και με το σερβίς τρέχει στον στόχο ανάμεσα σε 2 και 3. Οι άλλοι πέντε κάνουν υποδοχή σε W.',
  3:'Ο μπροστινός πασαδόρος είναι στη ζώνη 3, σχεδόν στον στόχο. Οι δύο επιθετικοί (ζώνες 4 και 2) κατεβαίνουν στο W της υποδοχής και ανεβαίνουν για επίθεση από τα άκρα.',
  2:'Ο μπροστινός πασαδόρος είναι στη ζώνη 2, δεξιά στο φιλέ. Επιτίθενται οι παίκτες των ζωνών 4 και 3. Ο πίσω πασαδόρος συμμετέχει στην υποδοχή σαν κανονικός παίκτης.'};
@@ -212,7 +212,7 @@ function lineup(sys,rot){return ROLES[sys].map((id,i)=>({id,zone:zoneOf(i,rot)})
 function setterOf(sys,lu){if(sys==='5-1')return'S';if(sys==='4-2'||sys==='aias')return lu.find(p=>/^S/.test(p.id)&&FRONT(p.zone)).id;return lu.find(p=>p.zone===3).id}
 function onCourt(sys,rot,serving){
   const lu=lineup(sys,rot);
-  if(sys!=='5-1')return lu;
+  return lu;
   const mb=lu.find(p=>/^MB/.test(p.id)&&!FRONT(p.zone));
   if(serving&&mb.zone===1)return lu;
   return lu.map(p=>p===mb?{id:'L',zone:p.zone,repl:p.id}:p);
@@ -230,7 +230,7 @@ function recvPos(sys,rot,p,lu){
   if(sys==='6-0')return R60[p.zone];
   const fz=lu.find(q=>q.id===setterOf(sys,lu)).zone;return R42[fz][p.zone];
 }
-function passersOf(sys,lu){const s=setterOf(sys,lu);return sys==='5-1'?['OH1','OH2','L']:lu.map(p=>p.id).filter(i=>i!==s)}
+function passersOf(sys,lu){const s=setterOf(sys,lu);if(sys==='5-1'){const P=R51[lu.find(p=>p.id==='S').zone];return Object.keys(P).filter(i=>i!=='S'&&P[i][1]>=3.5)}return lu.map(p=>p.id).filter(i=>i!==s)}
 function formation(sys,rot,phase){
   const lu=lineup(sys,rot),setter=setterOf(sys,lu);
   const pl=onCourt(sys,rot,phase==='serve');
@@ -318,10 +318,11 @@ const SYSOPTS=[['6-0','6-0'],['4-2','4-2'],['5-1','5-1'],['aias','Αίας']];
 const ROTORDER=[1,6,5,4,3,2];
 
 // ---------- learn ----------
-function moveTgt(sys){const[x,y]=tgtOf(sys);const g=$('#tgt');g.querySelector('circle').setAttribute('cx',x);const t=g.querySelector('text');t.setAttribute('x',sys==='aias'?x-.55:x+.55);t.setAttribute('text-anchor',sys==='aias'?'end':'start')}
+function moveTgt(sys,left){const[x,y]=tgtOf(sys);const g=$('#tgt');g.querySelector('circle').setAttribute('cx',x);const L=left||sys==='aias';const t=g.querySelector('text');t.setAttribute('x',L?x-.55:x+.55);t.setAttribute('text-anchor',L?'end':'start')}
 function learn(animate=true){
   moveTgt(st.sys);dragOn=false;svg.classList.remove('drag');zoneTaps(false);$('#tgt').style.display='';
   const {sys,rot,phase}=st,lu=lineup(sys,rot),setter=setterOf(sys,lu),f=formation(sys,rot,phase);
+  {const sp=f.find(t=>t.setter);moveTgt(sys,phase==='recv'&&sp&&sp.x>6.3&&sp.y<2.5)}
   const front=lu.filter(p=>FRONT(p.zone)&&p.id!==setter).length;
   const server=onCourt(sys,rot,true).find(p=>p.zone===1).id;
   const pas=passersOf(sys,lu);
@@ -329,8 +330,8 @@ function learn(animate=true){
   arrowsOn=phase==='recv'?[[setter,tgtOf(sys)]]:phase==='serve'?[[server,SLOT[slotOf(sys,{id:server,zone:1},lu)]]]:[];
   let tip;
   if(phase==='recv')tip=sys==='5-1'?T51[rot]:sys==='aias'?TA[lu.find(p=>p.id===setter).zone]:sys==='4-2'?T42[lu.find(p=>p.id===setter).zone]:T60;
-  else if(phase==='serve')tip=`${nm(server)} σερβίρει και μετά τρέχει στη θέση του (βέλος). Με τους κανονισμούς FIVB 2025–2028 η ομάδα που σερβίρει δεν κάνει λάθος θέσης, οπότε οι υπόλοιποι στέκονται ήδη στις θέσεις ειδίκευσης.`+(sys==='5-1'&&/^MB/.test(server)?' Ο λίμπερο δεν σερβίρει, γι’ αυτό εδώ σερβίρει ο κεντρικός και ο λίμπερο βγαίνει.':'');
-  else tip=sys==='aias'?'Μόλις ξεκινήσει η φάση, ο μπροστινός πασαδόρος πηγαίνει στη ζώνη 3 για την πάσα. Οι άλλοι δύο μπροστινοί (κεντρικός και ακραίος) επιτίθενται από τις ζώνες 4 και 2, ο καθένας από την πλευρά που είναι πιο κοντά. Οι πίσω παίκτες μένουν στις ζώνες τους.':sys==='6-0'?'Στο 6-0 δεν γίνονται αλλαγές θέσεων: ο καθένας παίζει στη ζώνη του και ο παίκτης της ζώνης 3 βγαίνει για πάσα.':sys==='5-1'?'Μόλις ξεκινήσει η φάση γίνεται η αλλαγή (switch). Μπροστά: ακραίος αριστερά, κεντρικός στη μέση, πασαδόρος ή διαγώνιος δεξιά. Πίσω: λίμπερο στη 5, ακραίος στη 6 (pipe), πασαδόρος ή διαγώνιος στη 1.':'Μόλις ξεκινήσει η φάση γίνεται η αλλαγή. Μπροστά: ο πασαδόρος δεξιά για να πασάρει, ακραίος αριστερά, κεντρικός στη μέση. Πίσω: ο δεύτερος πασαδόρος στη 1, ακραίος στη 6, κεντρικός στη 5.';
+  else if(phase==='serve')tip=`${nm(server)} σερβίρει και μετά τρέχει στη θέση του (βέλος). Με τους κανονισμούς FIVB 2025–2028 η ομάδα που σερβίρει δεν κάνει λάθος θέσης, οπότε οι υπόλοιποι στέκονται ήδη στις θέσεις ειδίκευσης.`;
+  else tip=sys==='aias'?'Μόλις ξεκινήσει η φάση, ο μπροστινός πασαδόρος πηγαίνει στη ζώνη 3 για την πάσα. Οι άλλοι δύο μπροστινοί (κεντρικός και ακραίος) επιτίθενται από τις ζώνες 4 και 2, ο καθένας από την πλευρά που είναι πιο κοντά. Οι πίσω παίκτες μένουν στις ζώνες τους.':sys==='6-0'?'Στο 6-0 δεν γίνονται αλλαγές θέσεων: ο καθένας παίζει στη ζώνη του και ο παίκτης της ζώνης 3 βγαίνει για πάσα.':sys==='5-1'?'Μόλις ξεκινήσει η φάση γίνεται η αλλαγή (switch). Μπροστά: ακραίος αριστερά, κεντρικός στη μέση, πασαδόρος ή διαγώνιος δεξιά. Πίσω: κεντρικός στη 5, ακραίος στη 6 (pipe), πασαδόρος ή διαγώνιος στη 1.':'Μόλις ξεκινήσει η φάση γίνεται η αλλαγή. Μπροστά: ο πασαδόρος δεξιά για να πασάρει, ακραίος αριστερά, κεντρικός στη μέση. Πίσω: ο δεύτερος πασαδόρος στη 1, ακραίος στη 6, κεντρικός στη 5.';
   SIDE_EL.innerHTML=`<h2>Μάθε τις περιστροφές</h2><p class="lead">${SYSINFO[sys]}</p>
   <p class="lbl">Σύστημα</p><div class="row">${seg('sys',SYSOPTS,sys)}</div>
   <p class="lbl">${RLBL[sys]}</p><div class="row">${seg('rot',ROTORDER.map(z=>[z,z]),rot)}<button type="button" class="btn" id="spin">Περιστροφή ↻</button></div>
@@ -338,8 +339,8 @@ function learn(animate=true){
   ${phase==='recv'?`<label class="chk"><input type="checkbox" id="ln" ${showLines?'checked':''}> Δείξε τις γραμμές του κανόνα θέσης</label>`:''}
   <dl class="facts"><dt>Επιθετικοί μπροστά</dt><dd>${front}</dd><dt>Πασάρει</dt><dd>${nm(setter)}</dd><dt>Υποδοχή</dt><dd>${pas.map(i=>LABEL[i]).join(', ')}</dd><dt>Σερβίρει</dt><dd>${nm(server)}</dd></dl>
   <div class="tip"><p>${tip}</p></div>
-  <div class="legend"><span><i class="dot" style="background:#ffc531"></i>πασαδόρος που πασάρει</span><span><i class="dot" style="background:#141414"></i>λίμπερο</span>${phase==='recv'?'<span><i class="dot" style="background:#ffe600;border-color:#ffe600"></i>λάθος θέσης</span>':''}</div>`;
-  CAP.textContent=phase==='recv'?'Οι λευκές διακεκομμένες γραμμές ενώνουν τους παίκτες που ελέγχονται μεταξύ τους. Π πασαδόρος, Δ διαγώνιος, Α ακραίος, Κ κεντρικός, Λ λίμπερο.':'Π πασαδόρος, Δ διαγώνιος, Α ακραίος, Κ κεντρικός, Λ λίμπερο.';
+  <div class="legend"><span><i class="dot" style="background:#ffc531"></i>πασαδόρος που πασάρει</span>${phase==='recv'?'<span><i class="dot" style="background:#ffe600;border-color:#ffe600"></i>λάθος θέσης</span>':''}</div>`;
+  CAP.textContent=phase==='recv'?'Οι λευκές διακεκομμένες γραμμές ενώνουν τους παίκτες που ελέγχονται μεταξύ τους. Π πασαδόρος, Δ διαγώνιος, Α ακραίος, Κ κεντρικός.':'Π πασαδόρος, Δ διαγώνιος, Α ακραίος, Κ κεντρικός.';
   setTokens(f,animate);overlay();save();
 }
 
@@ -354,9 +355,9 @@ function pzEval(){
   const r=check(list);
   const c2=pas.every(i=>cur[i].y>=3.5&&cur[i].y<=7.5);
   const hid=list.filter(t=>FRONT(t.zone)&&!pas.includes(t.id));
-  const c3=hid.every(t=>t.y<=2.5);
+  const c3=hid.every(t=>t.y<=3.4);
   const T=tgtOf(pz.sys),sd=Math.hypot(cur[setter].x-T[0],cur[setter].y-T[1]);
-  return{legal:!r.v.length,v:r.v,c2,c3,c4:Math.round(sd*10)/10<=5.5,sd,pas,hid,setter};
+  return{legal:!r.v.length,v:r.v,c2,c3,c4:Math.round(sd*10)/10<=7,sd,pas,hid,setter};
 }
 function pzLive(){const e=pzEval();const b=$('#pzlive');if(b)b.innerHTML=e.legal?'<span class="good">Νόμιμη θέση μέχρι στιγμής.</span>':`<span class="bad">${e.v.length} ${e.v.length===1?'παράβαση':'παραβάσεις'}: ${vText(e.v[0])}</span>`}
 function build(animate=true,reset=false){
@@ -368,7 +369,7 @@ function build(animate=true,reset=false){
   SIDE_EL.innerHTML=`<h2>Στήσε την υποδοχή</h2><p class="lead">Σύρε τους παίκτες για να στήσεις υποδοχή χωρίς λάθος θέσης. Ο αντίπαλος σερβίρει.</p>
   <p class="lbl">Σύστημα</p><div class="row">${seg('psys',SYSOPTS,pz.sys)}</div>
   <p class="lbl">${RLBL[pz.sys]}</p><div class="row">${seg('prot',ROTORDER.map(z=>[z,z]),pz.rot)}</div>
-  <div class="tip"><p><b>Αποστολή:</b> υποδοχή κάνουν ${pas.map(i=>LABEL[i]).join(', ')} (3,5 έως 7,5 μ. από το φιλέ). ${pz.sys==='5-1'?'Οι μπροστινοί που δεν κάνουν υποδοχή μένουν στο φιλέ. ':''}${nm(setter)} πρέπει να φτάνει γρήγορα στον στόχο πάσας (έως 5,5 μ.).</p></div>
+  <div class="tip"><p><b>Αποστολή:</b> υποδοχή κάνουν ${pas.map(i=>LABEL[i]).join(', ')} (3,5 έως 7,5 μ. από το φιλέ). ${pz.sys==='5-1'?'Οι μπροστινοί που δεν κάνουν υποδοχή μένουν στο φιλέ ή στη γραμμή επίθεσης. ':''}${nm(setter)} πρέπει να φτάνει γρήγορα στον στόχο πάσας (έως 7 μ.).</p></div>
   <p id="pzlive" class="fb"></p>
   <div class="row"><button type="button" class="btn" id="pzcheck">Έλεγχος</button><button type="button" class="btn ghost" id="pzsol">Δείξε μια λύση</button><button type="button" class="btn ghost" id="pznew">Νέα πρόκληση</button></div>
   <div id="pzres"></div>
@@ -383,7 +384,7 @@ function pzCheck(){
   $('#pzres').innerHTML=`<div class="stars" aria-label="${stars} από 3 αστέρια">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><ul class="res">
   ${it(e.legal,e.legal?'Καμία παράβαση θέσης.':e.v.map(vText).join(' '))}
   ${it(e.c2,'Οι παίκτες υποδοχής είναι 3,5 έως 7,5 μ. από το φιλέ.')}
-  ${it(e.c3,e.hid.length?'Οι μπροστινοί που δεν κάνουν υποδοχή είναι κοντά στο φιλέ.':'Κανένας μπροστινός δεν χρειάζεται να κρυφτεί.')}
+  ${it(e.c3,e.hid.length?'Οι μπροστινοί που δεν κάνουν υποδοχή είναι στο φιλέ ή στη γραμμή επίθεσης.':'Κανένας μπροστινός δεν χρειάζεται να κρυφτεί.')}
   ${it(e.c4,`Ο πασαδόρος απέχει ${e.sd.toFixed(1).replace('.',',')} μ. από τον στόχο.`)}</ul>`;
 }
 function pzSolution(){
@@ -406,7 +407,7 @@ function genQ(){
       if(check(g).v.length){f=g;break}}}
     q.toks=f;q.text=`Υποδοχή, ${SN[sys]}: ${rotInfo(sys,rot)}. Είναι νόμιμη η θέση της ομάδας τη στιγμή του σερβίς;`;q.opts=['Νόμιμη','Λάθος θέσης'];q.ans=check(f).v.length?1:0;
   }else if(type==='zone'){
-    const p=pick(lu.filter(x=>x.zone!==rot||sys==='6-0'?x.id!==lu[0].id:true));q.who=p.id;q.ans=p.zone;q.text=`${SN[sys]}: ${rotInfo(sys,rot)}. Σε ποια ζώνη είναι ${NAME[p.id]==='λίμπερο'?'ο':'ο'} ${NAME[p.id]} (${LABEL[p.id]}); Πάτησε τη ζώνη στο γήπεδο.`;q.tap=true;
+    const p=pick(lu.slice(1));q.who=p.id;q.ans=p.zone;q.text=`${SN[sys]}: ${rotInfo(sys,rot)}. Σε ποια ζώνη είναι ο ${NAME[p.id]} (${LABEL[p.id]}); Πάτησε τη ζώνη στο γήπεδο.`;q.tap=true;
   }else if(type==='rot'){
     const p=pick(lu),k=1+R(3);q.who=p.id;q.from=p.zone;q.k=k;q.ans=rotZ(p.zone,k);q.text=`${cap(NAME[p.id])} (${LABEL[p.id]}) είναι στη ζώνη ${p.zone}. Η ομάδα κερδίζει ${k===1?'μία φορά':k===2?'δύο φορές':'τρεις φορές'} το σερβίς από τον αντίπαλο. Σε ποια ζώνη θα βρεθεί; Πάτησε τη ζώνη.`;q.tap=true;
   }else if(type==='serve'){
@@ -427,7 +428,7 @@ function quiz(){
   if(!qz){quizStart();return}
   const q=qz.q;$('#tgt').style.display='none';
   if(q.toks){lineMode=qz.done&&q.type==='legal'?'recv':'none';setTokens(q.toks,false)}
-  else if(q.type==='zone'){const p=lineup(q.sys,q.rot).find(x=>x.id===q.who);lineMode='none';setTokens(qz.done?onCourt(q.sys,q.rot,false).filter(x=>x.id!=='L').concat(q.sys==='5-1'?[]:[]).map(x=>({id:x.id,zone:x.zone,x:ZC[x.zone][0],y:ZC[x.zone][1],setter:false})):[],false)}
+  else if(q.type==='zone'){const p=lineup(q.sys,q.rot).find(x=>x.id===q.who);lineMode='none';setTokens(qz.done?lineup(q.sys,q.rot).map(x=>({id:x.id,zone:x.zone,x:ZC[x.zone][0],y:ZC[x.zone][1],setter:false})):[],false)}
   else{lineMode='none';const t={id:q.who,zone:qz.done?q.ans:q.from,x:ZC[qz.done?q.ans:q.from][0],y:ZC[qz.done?q.ans:q.from][1]};setTokens([t],qz.done)}
   overlay();
   zoneTaps(q.tap&&!qz.done,quizAnswer);
@@ -443,7 +444,7 @@ function quizAnswer(a){
   if(q.type==='legal'){const v=check(q.toks).v;qz.why=v.length?vText(v[0]):'Κάθε πίσω παίκτης είναι πιο πίσω από τον μπροστινό του και η σειρά αριστερά-δεξιά τηρείται.'}
   else if(q.type==='zone')qz.why=`${cap(NAME[q.who])} είναι στη ζώνη ${q.ans}. Η σειρά της περιστροφής φαίνεται τώρα στο γήπεδο.`;
   else if(q.type==='rot')qz.why=`Κάθε φορά που κερδίζεις το σερβίς πας μία ζώνη δεξιόστροφα: ${[q.from,...[1,2,3].slice(0,q.k).map(i=>rotZ(q.from,i))].join(' → ')}.`;
-  else if(q.type==='serve')qz.why=`Πρώτα γίνεται περιστροφή: ο παίκτης της ζώνης 2 περνά στη ζώνη 1 και σερβίρει, δηλαδή ${NAME[q.opts[q.ans]]}.${q.sys==='5-1'&&/^MB/.test(q.opts[q.ans])?' Ο λίμπερο βγαίνει, γιατί δεν σερβίρει.':''}`;
+  else if(q.type==='serve')qz.why=`Πρώτα γίνεται περιστροφή: ο παίκτης της ζώνης 2 περνά στη ζώνη 1 και σερβίρει, δηλαδή ${NAME[q.opts[q.ans]]}.`;
   else qz.why=q.sys==='aias'?'Στο Σύστημα Αίας, όπως στο 4-2, πασάρει ο πασαδόρος της μπροστινής γραμμής, από τη ζώνη 3.':q.sys==='5-1'?(q.ans===0?'Ο πασαδόρος είναι μπροστά, άρα δύο επιθετικοί στο φιλέ.':'Ο πασαδόρος είναι πίσω, άρα τρεις επιθετικοί στο φιλέ.'):q.sys==='4-2'?'Πασάρει ο πασαδόρος που βρίσκεται στη μπροστινή γραμμή (ζώνες 2, 3, 4).':'Στο 6-0 πασάρει ο παίκτης της ζώνης 3.';
   quiz();
 }
