@@ -358,7 +358,8 @@ function pzEval(){
   const hid=list.filter(t=>FRONT(t.zone)&&!pas.includes(t.id));
   const c3=hid.every(t=>t.y<3.5);
   const T=tgtOf(pz.sys),sd=Math.hypot(cur[setter].x-T[0],cur[setter].y-T[1]);
-  return{legal:!r.v.length,v:r.v,c2,c3,c4:Math.round(sd*10)/10<=7,sd,pas,hid,setter};
+  const ref=formation(pz.sys,pz.rot,'recv'),far=ref.filter(t=>Math.hypot(cur[t.id].x-t.x,cur[t.id].y-t.y)>.8).map(t=>t.id);
+  return{legal:!r.v.length,v:r.v,c2,c3,c4:Math.round(sd*10)/10<=7,sd,pas,hid,setter,far};
 }
 function pzLive(){const e=pzEval();const b=$('#pzlive');if(b)b.innerHTML=e.legal?'<span class="good">Νόμιμη θέση μέχρι στιγμής.</span>':`<span class="bad">${e.v.length} ${e.v.length===1?'παράβαση':'παραβάσεις'}: ${vText(e.v[0])}</span>`}
 function build(animate=true,reset=false){
@@ -367,25 +368,24 @@ function build(animate=true,reset=false){
   moveTgt(pz.sys);
   const lu=lineup(pz.sys,pz.rot),setter=setterOf(pz.sys,lu),pas=passersOf(pz.sys,lu);
   lineMode='recv';arrowsOn=[];
-  SIDE_EL.innerHTML=`<h2>Στήσε την υποδοχή</h2><p class="lead">Οι παίκτες περιμένουν στην τελική γραμμή. Σύρε τον καθένα στη θέση του για να στήσεις υποδοχή χωρίς λάθος θέσης. Ο αντίπαλος σερβίρει.</p>
+  SIDE_EL.innerHTML=`<h2>Στήσε την υποδοχή</h2><p class="lead">Σύρε τους παίκτες στις θέσεις υποδοχής, χωρίς λάθος θέσης. Ο αντίπαλος σερβίρει.</p>
   <p class="lbl">Σύστημα</p><div class="row">${seg('psys',SYSOPTS,pz.sys)}</div>
   <p class="lbl">${RLBL[pz.sys]}</p><div class="row">${seg('prot',rotBtns(pz.sys),pz.rot)}</div>
-  <div class="tip"><p><b>Αποστολή:</b> υποδοχή κάνουν ${pas.map(i=>LABEL[i]).join(', ')}. ${pz.sys==='5-1'?'Οι μπροστινοί που δεν κάνουν υποδοχή μένουν στο φιλέ ή στη γραμμή επίθεσης. ':''}${nm(setter)} πρέπει να φτάνει γρήγορα στον στόχο πάσας (έως 7 μ.).</p></div>
+  <div class="tip"><p><b>Αποστολή:</b> βάλε κάθε παίκτη στη θέση του στην υποδοχή. Υποδοχή κάνουν ${pas.map(i=>LABEL[i]).join(', ')}. Με το «Δείξε τη λύση» βλέπεις τις σωστές θέσεις.</p></div>
   <p id="pzlive" class="fb"></p>
-  <div class="row"><button type="button" class="btn" id="pzcheck">Έλεγχος</button><button type="button" class="btn ghost" id="pzsol">Δείξε μια λύση</button><button type="button" class="btn ghost" id="pznew">Νέα πρόκληση</button></div>
+  <div class="row"><button type="button" class="btn" id="pzcheck">Έλεγχος</button><button type="button" class="btn ghost" id="pzsol">Δείξε τη λύση</button><button type="button" class="btn ghost" id="pznew">Νέα πρόκληση</button></div>
   <div id="pzres"></div>
   <label class="chk"><input type="checkbox" id="ln" ${showLines?'checked':''}> Δείξε τις γραμμές του κανόνα θέσης</label>`;
   CAP.textContent='Κίτρινη γραμμή σημαίνει λάθος θέσης ανάμεσα σε δύο παίκτες. Αριστερά και δεξιά όπως τα βλέπεις μέσα από το γήπεδό σου, με το φιλέ μπροστά.';
-  if(reset){const pl=onCourt(pz.sys,pz.rot,false);const xs=[.8,2.28,3.76,5.24,6.72,8.2].sort(()=>Math.random()-.5);setTokens(pl.map((p,i)=>({id:p.id,zone:p.zone,x:xs[i],y:8.2,setter:p.id===setter})),animate,pzLive)}
+  if(reset){const pl=onCourt(pz.sys,pz.rot,false);setTokens(pl.map(p=>({id:p.id,zone:p.zone,x:ZC[p.zone][0],y:ZC[p.zone][1],setter:p.id===setter})),animate,pzLive)}
   overlay();pzLive();
 }
 function pzCheck(){
-  const e=pzEval();const stars=e.legal?1+[e.c3,e.c4].filter(Boolean).length:0;
+  const e=pzEval();const stars=e.legal?1+(e.far.length<=2?1:0)+(e.far.length===0?1:0):0;
   const it=(ok,t)=>`<li><b class="${ok?'good':'bad'}">${ok?'✓':'✗'}</b><span>${t}</span></li>`;
   $('#pzres').innerHTML=`<div class="stars" aria-label="${stars} από 3 αστέρια">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><ul class="res">
   ${it(e.legal,e.legal?'Καμία παράβαση θέσης.':e.v.map(vText).join(' '))}
-  ${it(e.c3,e.hid.length?'Οι μπροστινοί που δεν κάνουν υποδοχή είναι στο φιλέ ή στη γραμμή επίθεσης.':'Κανένας μπροστινός δεν χρειάζεται να κρυφτεί.')}
-  ${it(e.c4,`Ο πασαδόρος απέχει ${e.sd.toFixed(1).replace('.',',')} μ. από τον στόχο.`)}</ul>`;
+  ${it(!e.far.length,e.far.length?`Δεν είναι ακόμα στη θέση υποδοχής: ${e.far.map(i=>LABEL[i]).join(', ')}.`:'Όλοι οι παίκτες είναι στη θέση υποδοχής.')}</ul>`;
 }
 function pzSolution(){
   const f=formation(pz.sys,pz.rot,'recv');setTokens(f,true,()=>{pzLive();pzCheck()});
