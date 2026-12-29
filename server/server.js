@@ -8,8 +8,8 @@ const db = require('./db');
 const { loadSchedule, localNow, sessionFor } = require('./schedule');
 const { startReminderLoop } = require('./reminders');
 const createAdmin = require('./admin');
-const { currentSeason } = require('./admin');
-const { parseApplication, applicationPage } = require('./application');
+const { applicationPage } = require('./application');
+const createLifelong = require('./lifelong');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -33,8 +33,8 @@ function readBody(req, limit = 50_000) {
     req.on('error', reject);
   });
 }
-async function parseBody(req) {
-  const raw = await readBody(req);
+async function parseBody(req, limit) {
+  const raw = await readBody(req, limit);
   if ((req.headers['content-type'] || '').includes('application/json')) return JSON.parse(raw || '{}');
   // Επαναλαμβανόμενα πεδία (π.χ. checkboxes) γίνονται λίστα
   const out = {};
@@ -51,30 +51,18 @@ function normalizePhone(p) {
   return /^69\d{8}$/.test(local) ? '30' + local : null;
 }
 
-// Απλό όριο: έως 10 εγγραφές ανά IP ανά ώρα
+// Απλό όριο: έως max προσπάθειες ανά κλειδί (IP, username) την ώρα
 const hits = new Map();
-function rateLimited(ip) {
-  const t = Date.now(), list = (hits.get(ip) || []).filter(x => t - x < 3600_000);
-  list.push(t); hits.set(ip, list);
-  return list.length > 10;
+const recent = key => (hits.get(key) || []).filter(x => Date.now() - x < 3600_000);
+function limited(key, max) {
+  const t = Date.now(), list = recent(key);
+  list.push(t); hits.set(key, list);
+  if (hits.size > 5000) for (const [k, l] of hits) if (t - l[l.length - 1] > 3600_000) hits.delete(k);
+  return list.length > max;
 }
-
-async function handleRegister(req, res) {
-  let b;
-  try { b = await parseBody(req); } catch { return json(res, 400, { error: 'Μη έγκυρα δεδομένα.' }); }
-  if (b.website) return json(res, 200, { ok: true }); // honeypot για bots
-  const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
-  if (rateLimited(ip)) return json(res, 429, { error: 'Πολλές προσπάθειες. Δοκίμασε ξανά αργότερα.' });
-
-  const today = localNow('Europe/Athens').day;
-  const r = parseApplication(b, currentSeason(), normalizePhone, today);
-  if (r.errors) return json(res, 400, { error: 'Έλεγξε τα πεδία με κόκκινο.', fields: r.errors });
-  const saved = db.upsertMember(r.member);
-  if (saved.exists) return json(res, 409, { error: saved.status === 'approved'
-    ? 'Υπάρχει ήδη μέλος με αυτό το email. Για αλλαγές στα στοιχεία σου τηλεφώνησε στο 693 665 4028.'
-    : 'Έχεις ήδη στείλει αίτηση με αυτό το email και περιμένει έγκριση.', fields: { email: 'Το email έχει ήδη χρησιμοποιηθεί.' } });
-  json(res, 200, { ok: true, group: r.member.groupId });
-}
+const clientIp = req => req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
+const lifelong = createLifelong({ send, json, parseBody, normalizePhone, limited, clientIp });
+const PUBLIC_API = ['/api/register', '/api/login', '/api/logout', '/api/me', '/api/password', '/api/forgot', '/api/reset'];
 
 // ---------- Μικρές σελίδες (poll, διαγραφή, admin) ----------
 function page(title, inner) {
@@ -185,14 +173,22 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     const p = url.pathname;
-    if (p === '/api/register' && req.method === 'POST') return await handleRegister(req, res);
+    if (PUBLIC_API.includes(p)) return await lifelong.handlePublic(req, res, p);
     if (p === '/api/health') return json(res, 200, { ok: true, dryRun: cfg.DRY_RUN });
-    if (p === '/aitisi' || p === '/aitisi.html') return send(res, 200, applicationPage(currentSeason(), localNow('Europe/Athens').day));
+    if (p === '/aitisi' || p === '/aitisi.html') return send(res, 200, applicationPage(localNow('Europe/Athens').day));
+    if (p === '/melos') return serveStatic(res, '/melos.html');
     if (p === '/poll') return await handlePoll(req, res, url);
     if (p === '/unsubscribe') return handleUnsubscribe(res, url);
-    if (p === '/admin' || p.startsWith('/admin/')) {
-      if (!isAdmin(req)) return send(res, 401, 'Απαιτείται κωδικός', 'text/plain; charset=utf-8', { 'www-authenticate': 'Basic realm="Aias admin", charset="UTF-8"' });
-      return await handleAdmin(req, res, url);
+    const manage = p === '/diaxeirisi' || p.startsWith('/diaxeirisi/');
+    if (manage || p === '/admin' || p.startsWith('/admin/')) {
+      // Μετά από 20 λάθος κωδικούς σε μία ώρα δεν ελέγχεται ούτε ο σωστός
+      const key = 'bad:' + clientIp(req);
+      if (recent(key).length >= 20) return send(res, 429, 'Πολλές προσπάθειες. Δοκίμασε ξανά σε μία ώρα.', 'text/plain; charset=utf-8');
+      if (!isAdmin(req)) {
+        if (req.headers.authorization) limited(key, 20);
+        return send(res, 401, 'Απαιτείται κωδικός', 'text/plain; charset=utf-8', { 'www-authenticate': 'Basic realm="Aias admin", charset="UTF-8"' });
+      }
+      return manage ? await lifelong.handleManage(req, res, url) : await handleAdmin(req, res, url);
     }
     // Το πρόγραμμα μπορεί να έχει αλλάξει από τη διαχείριση (αποθηκεύεται στη βάση)
     if (p === '/schedule.json') return send(res, 200, JSON.stringify(loadSchedule()), 'application/json; charset=utf-8', { 'cache-control': 'no-cache' });

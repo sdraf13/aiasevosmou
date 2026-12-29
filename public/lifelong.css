@@ -1,0 +1,53 @@
+/* Αίτηση και σελίδα μέλους Lifelong, με βάση το έντυπο αίτησης του συλλόγου */
+:root{--paper:#f7f7f3;--ink:#14161c;--mut:#50545f;--line:#bfc4cc;--navy:#1b3a5e;--red:#b52025;--green:#3f7d2c;--soft:#ecece6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(90deg,var(--red) 12px,transparent 12px) 0 0/100% 50vh no-repeat fixed,linear-gradient(90deg,var(--navy) 12px,transparent 12px) var(--paper) fixed;color:var(--ink);font:18px/1.45 "Roboto Condensed","Arial Narrow",Arial,sans-serif}
+[hidden]{display:none!important}
+.sheet{max-width:1020px;margin:auto;padding:36px 24px 40px 36px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4.2vw,40px);line-height:1.1;font-weight:700}h2{font-size:23px;line-height:1.25}h3{font-size:19px;margin:18px 0 6px}
+h2 span{color:var(--navy)}h2 small{font-size:inherit;font-weight:400}
+a,.ln{color:var(--navy)}a:hover,.ln:hover{color:var(--red)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:46px;padding:9px 20px;border:2px solid var(--navy);border-radius:10px;background:#fff;font-weight:700;cursor:pointer}
+button:hover{background:var(--navy);color:#fff}button:disabled{opacity:.5;cursor:default}
+.ln{display:inline;min-height:0;padding:0;border:0;background:none;font-weight:inherit;text-decoration:underline;text-align:start}.ln:hover{background:none}
+:focus-visible{outline:3px solid #e0703a;outline-offset:2px}
+.top{display:grid;grid-template-columns:150px minmax(0,1fr) 165px;gap:14px 20px;align-items:center;text-align:center;border-bottom:2px solid var(--line);padding-bottom:22px}
+.top img{width:100%;height:auto;display:block}.intro{grid-column:1/-1;max-width:62ch;margin:auto}.lead{font-size:clamp(16px,2.1vw,21px);margin-top:6px}
+.season{display:inline-block;border:2px solid var(--navy);border-radius:10px;padding:5px 18px;font-weight:700;margin-top:10px}
+.step{margin-top:28px}.step>h2{margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 28px}.c1{grid-column:span 1}.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}
+.f{display:grid;gap:2px;align-content:start}.f>label,.lb{font-size:16px}
+.f input,.other input{width:100%;min-height:44px;padding:6px 4px;font-size:18px;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:none}
+.f input:focus,.other input:focus{background:#fff}.f input[aria-invalid]{border-color:var(--red);border-bottom-width:3px}output{padding:9px 4px;border-bottom:1.5px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:2px 24px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 0;min-height:44px;cursor:pointer}
+.ck input[type=checkbox],.ck input[type=radio]{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--navy)}
+.opts{display:grid;gap:0 20px}.o3{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}.o4{grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr))}
+.other{align-items:center;cursor:auto;padding:0}
+.yn{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center}.yn .err{flex-basis:100%}
+.sub{padding:6px 0 6px 32px}.hint{color:var(--mut);font-size:16px;margin-top:8px}.mid{text-align:center;margin:18px 0}
+.err{color:var(--red);font-size:16px;font-weight:500}.err:empty{display:none}#app-status{color:var(--red);font-weight:700;text-align:center;margin-bottom:12px}
+.sign{border-top:2px solid var(--line);padding-top:20px}#app-submit{display:block;margin:auto;font-size:20px}
+.hp{position:absolute;left:-9999px}
+.done{background:#fff;border:2px solid var(--green);border-radius:10px;padding:26px;font-size:20px}
+footer{margin-top:34px;border-top:2px solid var(--line);padding-top:14px;text-align:center;font-size:16px}
+dialog{width:min(680px,calc(100vw - 24px));max-height:88vh;border:0;border-radius:10px;padding:26px;color:var(--ink)}dialog::backdrop{background:#101828aa}
+dialog ol{padding-left:22px}dialog li{margin:8px 0}dialog p{margin:8px 0}dialog button{margin-top:14px}
+@media(max-width:700px){.sheet{padding:22px 16px 32px 28px}.top{grid-template-columns:1fr 1fr}.top>div{grid-column:1/-1;grid-row:2}.top img{max-width:112px;margin:auto}.top .life{max-width:140px}
+.g{grid-template-columns:minmax(0,1fr)}.g>*{grid-column:1/-1}.sub{padding-left:0}#app-submit{width:100%;font-size:18px}}
+/* Σελίδα μέλους */
+.bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;border-bottom:2px solid var(--line);padding-bottom:16px}
+.bar .logos{display:flex;gap:16px;align-items:center}.bar .logos img{height:62px;width:auto}
+.login{max-width:420px;margin:38px auto;display:grid;gap:16px}.login .f input,.acct .f input{border:1.5px solid var(--ink);border-radius:8px;background:#fff;padding:8px 12px}
+.login button[type=submit],.acct button[type=submit]{background:var(--navy);color:#fff}
+.hello{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:end;margin:28px 0}
+.owe{background:var(--navy);color:#fff;border-radius:12px;padding:18px 22px}.owe b{display:block;font-size:42px;line-height:1.05}.owe.due{background:var(--red)}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--navy)}.tabs a{flex:none;padding:11px 15px;text-decoration:none;border-radius:8px 8px 0 0;font-weight:500}.tabs a[aria-current]{background:var(--navy);color:#fff}
+.panel{padding-top:22px}.items{display:grid}.items>*{border-bottom:1px solid var(--line);padding:13px 0}
+.when{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px}.when time{font-weight:700;color:var(--navy);line-height:1.2}.when time b{display:block;font-size:26px}
+.off{color:var(--mut)}.off strong{text-decoration:line-through}.tag{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:0 8px;font-size:15px}
+.news p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}.mut{color:var(--mut);font-size:16px}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:10px 8px 10px 0;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--mut)}td:last-child,th:last-child{text-align:end;padding-right:0}
+.paid{color:var(--green);font-weight:700}.due{color:var(--red);font-weight:700}.owe.due{color:#fff}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px 44px}.acct{display:grid;gap:14px;max-width:420px}
+@media(max-width:700px){.hello{grid-template-columns:minmax(0,1fr)}.bar .logos img{height:48px}.when{grid-template-columns:78px minmax(0,1fr)}}
