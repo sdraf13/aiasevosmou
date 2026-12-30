@@ -72,7 +72,7 @@
       const d = add(today, i), wd = D8(d).getUTCDay();
       if (a.from && d < a.from) continue;
       for (const s of list(D, 'slots')) {
-        if (!mine.includes(s.team) || +s.day !== wd || (s.from && s.from > d) || (s.to && d >= s.to)) continue;
+        if (!mine.includes(s.team) || +s.day !== wd || (s.from && s.from > d) || (s.to && d >= s.to) || s.gap?.some(g => g.f <= d && d <= g.t)) continue;
         const sub = coach(ev['c_' + s.id + '_' + d]?.coaches);
         out.push({ kind: 'training', date: d, s: s.s, e: s.e, title: D.teams[s.team].name, venue: venue(s.venue),
           coaches: sub.length ? sub : coach(s.coaches?.length ? s.coaches : D.teams[s.team].coaches), off: !!ev['x_' + s.id + '_' + d] });
