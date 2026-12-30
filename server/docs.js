@@ -3,7 +3,7 @@
 const crypto = require('node:crypto');
 const { db } = require('./db');
 
-const COLLECTIONS = ['settings', 'teams', 'venues', 'slots', 'events', 'athletes', 'coaches', 'tasks', 'msgs', 'roles', 'leads', 'ledger', 'budget', 'streams', 'att', 'tpls', 'packs', 'apps', 'news'];
+const COLLECTIONS = ['settings', 'teams', 'venues', 'slots', 'events', 'athletes', 'coaches', 'tasks', 'msgs', 'roles', 'leads', 'ledger', 'budget', 'streams', 'att', 'catt', 'tpls', 'packs', 'apps', 'news'];
 db.exec(`
   CREATE TABLE IF NOT EXISTS docs (coll TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (coll, id));
   CREATE TABLE IF NOT EXISTS accounts (
