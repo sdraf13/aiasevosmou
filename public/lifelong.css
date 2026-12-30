@@ -36,6 +36,10 @@ dialog{width:min(680px,calc(100vw - 24px));max-height:88vh;border:0;border-radiu
 dialog ol{padding-left:22px}dialog li{margin:8px 0}dialog p{margin:8px 0}dialog button{margin-top:14px}
 @media(max-width:700px){.sheet{padding:22px 16px 32px 28px}.top{grid-template-columns:1fr 1fr}.top>div{grid-column:1/-1;grid-row:2}.top img{max-width:112px;margin:auto}.top .life{max-width:140px}
 .g{grid-template-columns:minmax(0,1fr)}.g>*{grid-column:1/-1}.sub{padding-left:0}#app-submit{width:100%;font-size:18px}}
+/* Ακαδημία */
+.c6{grid-column:1/-1}.f textarea{width:100%;min-height:64px;padding:6px 4px;font:inherit;color:inherit;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:none;resize:vertical}.f textarea:focus{background:#fff}
+.top.aca{grid-template-columns:150px minmax(0,1fr) 150px}.pars{padding:0}.par{display:grid;gap:14px;align-content:start}.par h3{margin:0}
+@media(max-width:700px){.top.aca{grid-template-columns:minmax(0,1fr)}.top.aca>div{grid-row:auto}}
 /* Σελίδα μέλους */
 .bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;border-bottom:2px solid var(--line);padding-bottom:16px}
 .bar .logos{display:flex;gap:16px;align-items:center}.bar .logos img{height:62px;width:auto}

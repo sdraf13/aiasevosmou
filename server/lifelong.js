@@ -8,6 +8,7 @@ const S = require('./docs');
 const { localNow } = require('./schedule');
 const { sendEmail, sendSms } = require('./notify');
 const { parseApplication } = require('./application');
+const { parseAcademy } = require('./academy');
 
 const db = S.db;
 const today = () => localNow('Europe/Athens').day;
@@ -56,6 +57,16 @@ module.exports = function ({ send, json, parseBody, normalizePhone, limited, cli
     return { user, sent: r.ok, how: r.how, detail: r.detail || '', ...(r.ok ? {} : { pass }) };
   }
 
+  // Ακαδημία: οι γονείς παίρνουν ενημέρωση για το τμήμα και τις ώρες, χωρίς λογαριασμό
+  async function welcome(a, team) {
+    const D = S.all(), DAYS = ['Κυριακή', 'Δευτέρα', 'Τρίτη', 'Τετάρτη', 'Πέμπτη', 'Παρασκευή', 'Σάββατο'], now = today();
+    const hours = Object.values(D.slots).filter(s => s.team === team && (!s.to || s.to > now)).sort((x, y) => (x.day + 6) % 7 - (y.day + 6) % 7)
+      .map(s => `${DAYS[s.day]} ${s.s}–${s.e}${D.venues[s.venue] ? ', ' + D.venues[s.venue].name : ''}${s.from > now ? ' (από ' + s.from.split('-').reverse().join('/') + ')' : ''}`).join('\n');
+    const lines = ['Καλησπέρα σας,', `η αίτηση εγγραφής για ${a.first_name} ${a.last_name} εγκρίθηκε. Τμήμα: ${D.teams[team].name}.`, ...(hours ? ['Προπονήσεις:\n' + hours] : []), 'Για απορίες απαντήστε μας ή στείλτε στο info@aiasevosmou.gr.', 'ΑΠΣ Αίας Ευόσμου, Τμήμα Volleyball'];
+    const r = await deliver({ ...a, name: a.parent }, 'Η αίτηση εγγραφής εγκρίθηκε', lines, `ΑΠΣ Αίας Volleyball: η αίτηση για ${a.first_name} ${a.last_name} εγκρίθηκε. Τμήμα: ${D.teams[team].name}. ${hours.replace(/\n/g, ', ')}`);
+    return { aca: true, sent: r.ok, how: r.how, detail: r.detail || '', ...(r.ok ? {} : { text: lines.join('\n\n') }) };
+  }
+
   // ---- σύνδεση μέλους
   const cookie = (v, age) => `aias_m=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${secure ? '; Secure' : ''}`;
   const tok = req => /(?:^|;\s*)aias_m=([a-f0-9]{64})/.exec(req.headers.cookie || '')?.[1];
@@ -102,10 +113,10 @@ module.exports = function ({ send, json, parseBody, normalizePhone, limited, cli
     if (p === '/api/register') {
       if (b.website) return j(200, { ok: true }); // honeypot για bots
       if (limited('reg:' + ip, 10)) return many();
-      const r = parseApplication(b, normalizePhone, today());
+      const aca = b.kind === 'aca', r = (aca ? parseAcademy : parseApplication)(b, normalizePhone, today());
       if (r.errors) return j(400, { error: 'Έλεγξε τα πεδία με κόκκινο.', fields: r.errors });
-      const dup = Object.values(S.all().apps).some(x => x.status === 'pending' && ((r.app.email && x.email === r.app.email) || (r.app.phone && x.phone === r.app.phone)));
-      if (dup) return j(409, { error: 'Υπάρχει ήδη αίτηση με αυτά τα στοιχεία επικοινωνίας και περιμένει έλεγχο.' });
+      const dup = Object.values(S.all().apps).some(x => x.status === 'pending' && (x.kind === 'aca') === aca && (aca ? x.birth_date === r.app.birth_date && x.last_name === r.app.last_name && x.first_name === r.app.first_name : (r.app.email && x.email === r.app.email) || (r.app.phone && x.phone === r.app.phone)));
+      if (dup) return j(409, { error: aca ? 'Υπάρχει ήδη αίτηση για αυτό το παιδί και περιμένει έλεγχο.' : 'Υπάρχει ήδη αίτηση με αυτά τα στοιχεία επικοινωνίας και περιμένει έλεγχο.' });
       S.put('apps', 'a' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'), { ...r.app, status: 'pending', at: new Date().toISOString() });
       return j(200, { ok: true });
     }
@@ -172,20 +183,22 @@ module.exports = function ({ send, json, parseBody, normalizePhone, limited, cli
     if (p === '/api/approve') {
       const a = D.apps[b.id], t = D.teams[b.team];
       if (!a || a.status !== 'pending') return j(409, { error: 'Η αίτηση έχει ήδη ελεγχθεί.' });
-      if (!t || t.cat !== 'life' || t.hold) return j(400, { error: 'Διάλεξε τμήμα Lifelong.' });
+      const aca = a.kind === 'aca';
+      if (!t || (t.cat === 'life') === aca || t.hold) return j(400, { error: aca ? 'Διάλεξε τμήμα της ακαδημίας.' : 'Διάλεξε τμήμα Lifelong.' });
       if (b.link && !core.matches(D, a).some(x => x.id === b.link)) return j(400, { error: 'Το μέλος για σύνδεση δεν βρέθηκε.' });
       const id = b.link || 'm' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex');
       S.tx(() => {
         S.put('athletes', id, core.memberFrom(D, a, { team: b.team, from: /^\d{4}-\d\d-\d\d$/.test(b.from || '') ? b.from : '', link: b.link }));
         S.put('apps', b.id, { ...a, status: 'approved', checked: new Date().toISOString(), member: id });
       });
-      return j(200, { ok: true, ...await issue(id, t.name) });
+      return j(200, { ok: true, ...(aca ? await welcome(a, b.team) : await issue(id, t.name)) });
     }
     if (p === '/api/reject') {
       const a = D.apps[b.id]; if (!a || a.status !== 'pending') return j(409, { error: 'Η αίτηση έχει ήδη ελεγχθεί.' });
       const why = String(b.why || '').trim().slice(0, 500);
       S.put('apps', b.id, { ...a, status: 'rejected', checked: new Date().toISOString(), why });
-      const r = b.notify ? await deliver({ ...a, name: a.first_name + ' ' + a.last_name }, 'Η αίτησή σου στο AIAS Lifelong Volleyball', [`Γεια σου ${a.first_name},`, 'ευχαριστούμε για το ενδιαφέρον σου. Αυτή τη στιγμή δεν μπορούμε να δεχτούμε την αίτησή σου.' + (why ? ' ' + why : ''), 'Για απορίες απάντησέ μας ή στείλε στο info@aiasevosmou.gr.', 'ΑΠΣ Αίας Ευόσμου, Lifelong Volleyball'], 'AIAS Lifelong: δεν μπορούμε να δεχτούμε την αίτησή σου αυτή τη στιγμή. ' + why) : null;
+      const r = !b.notify ? null : a.kind === 'aca' ? await deliver({ ...a, name: a.parent }, 'Η αίτηση εγγραφής στην ακαδημία βόλεϊ', ['Καλησπέρα σας,', `ευχαριστούμε για το ενδιαφέρον σας. Αυτή τη στιγμή δεν μπορούμε να δεχτούμε την αίτηση για ${a.first_name} ${a.last_name}.` + (why ? ' ' + why : ''), 'Για απορίες απαντήστε μας ή στείλτε στο info@aiasevosmou.gr.', 'ΑΠΣ Αίας Ευόσμου, Τμήμα Volleyball'], `ΑΠΣ Αίας Volleyball: δεν μπορούμε να δεχτούμε αυτή τη στιγμή την αίτηση για ${a.first_name} ${a.last_name}. ` + why)
+        : await deliver({ ...a, name: a.first_name + ' ' + a.last_name }, 'Η αίτησή σου στο AIAS Lifelong Volleyball', [`Γεια σου ${a.first_name},`, 'ευχαριστούμε για το ενδιαφέρον σου. Αυτή τη στιγμή δεν μπορούμε να δεχτούμε την αίτησή σου.' + (why ? ' ' + why : ''), 'Για απορίες απάντησέ μας ή στείλε στο info@aiasevosmou.gr.', 'ΑΠΣ Αίας Ευόσμου, Lifelong Volleyball'], 'AIAS Lifelong: δεν μπορούμε να δεχτούμε την αίτησή σου αυτή τη στιγμή. ' + why);
       return j(200, { ok: true, sent: r?.ok ?? null, detail: r?.detail || '' });
     }
     if (p === '/api/account') {

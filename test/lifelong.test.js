@@ -80,6 +80,24 @@ test('αίτηση → έγκριση → σύνδεση → σελίδα μέλ
   for (let i = 0; i < 10; i++) l = await post('/api/login', { user: r.user, pass: 'x' }); assert.equal(l.status, 429);
 });
 
+test('αίτηση ακαδημίας → έγκριση', async () => {
+  const kid = { kind: 'aca', last_name: 'Παιδάκη', first_name: 'Ζωή', birth_date: '2015-03-02', phone: '2310111111', mother_name: 'Μαμά Παιδάκη', mother_phone: '6900000001', clothing_size: '12Y', medical: 'αλλεργία', privacy: true, guardian: true, signature: 'Μαμά Παιδάκη' };
+  const f = (await (await post('/api/register', { ...kid, mother_phone: '', privacy: false })).json()).fields; assert.ok(f.guardians && f.privacy);
+  assert.equal((await post('/api/register', kid)).status, 200);
+  assert.equal((await post('/api/register', kid)).status, 409);
+  assert.equal((await post('/api/register', { ...kid, first_name: 'Άρης' })).status, 200, 'αδέλφια με ίδια επικοινωνία');
+  await put('teams', 't1', { name: 'U12', cat: 'aca', fee: 350 }); await put('slots', 'k1', { team: 't1', day: 3, s: '17:00', e: '18:30' });
+  const get = async () => (await (await fetch(U + '/diaxeirisi/api/docs', { headers: { authorization: auth } })).json());
+  let d = await get(); const id = Object.keys(d.docs.apps).find(k => d.docs.apps[k].first_name === 'Ζωή');
+  assert.deepEqual([d.docs.apps[id].phone, d.docs.apps[id].landline], ['6900000001', '2310111111']);
+  assert.equal((await adm('approve', { id, team: 'g1' })).status, 400, 'όχι σε τμήμα Lifelong');
+  const r = await (await adm('approve', { id, team: 't1' })).json();
+  assert.equal(r.aca, true); assert.equal(r.pass, undefined); assert.match(r.text, /U12[\s\S]*Τετάρτη 17:00–18:30/);
+  d = await get(); const m = d.docs.apps[id].member, a = d.docs.athletes[m];
+  assert.deepEqual([a.team, a.parent, a.note, a.dob], ['t1', 'Μαμά Παιδάκη', 'Μέγεθος: 12Y', '2015-03-02']); assert.equal(d.acc[m], undefined);
+  assert.equal(JSON.stringify(a).includes('αλλεργία'), false); assert.equal((await fetch(U + '/aitisi-akadimia')).status, 200);
+});
+
 test('χρεώσεις και πρόγραμμα', () => {
   const D = { settings: { main: { start: '2026-09', end: '2027-05' } }, teams: { g1: { name: 'G1', cat: 'life', fee: 40, coaches: ['c1'] }, g2: { name: 'G2', cat: 'life', fee: 40 } }, coaches: { c1: { name: 'Α' }, c2: { name: 'Β' } }, venues: {},
     slots: { s: { team: 'g1', day: 1, s: '20:45', e: '22:15' }, z: { team: 'g2', day: 1, s: '22:00', e: '23:30' } },

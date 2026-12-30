@@ -87,14 +87,16 @@ function detailSections(d) {
   ];
 }
 
+// ---------- Κοινά κομμάτια για τις δύο αιτήσεις ----------
+const err = n => `<span class="err" id="e-${n}" data-for="${n}"></span>`;
+const f = (n, label, attrs = '', cls = '') => `<div class="f ${cls}"><label for="f-${n}">${label}</label><input id="f-${n}" name="${n}" aria-describedby="e-${n}" ${attrs}>${err(n)}</div>`;
+const ok = (n, text) => `<label class="ck"><input type="checkbox" id="f-${n}" name="${n}"><span>${text}</span></label>${err(n)}`;
+const step = (n, title, body, sub = '') => `<section class="step" aria-labelledby="s${n}"><h2 id="s${n}"><span>0${n} |</span> ${title}${sub ? ` <small>${sub}</small>` : ''}</h2>${body}</section>`;
+
 // ---------- Σελίδα /aitisi ----------
 function applicationPage(today) {
-  const err = n => `<span class="err" id="e-${n}" data-for="${n}"></span>`;
-  const f = (n, label, attrs = '', cls = '') => `<div class="f ${cls}"><label for="f-${n}">${label}</label><input id="f-${n}" name="${n}" aria-describedby="e-${n}" ${attrs}>${err(n)}</div>`;
   const checks = (n, items, cls) => `<div class="opts ${cls}">${items.map((x, i) => `<label class="ck"><input type="checkbox" name="${n}" value="${esc(x)}" id="f-${n}-${i}">${esc(x)}</label>`).join('')}<div class="ck other"><label for="f-${n}_other">Άλλο:</label><input id="f-${n}_other" name="${n}_other" maxlength="120"></div></div>`;
   const yn = (n, q) => `<div class="yn"><span id="q-${n}">${q}</span><span class="row" role="radiogroup" aria-labelledby="q-${n}"><label class="ck"><input type="radio" name="${n}" value="yes" id="f-${n}-yes">Ναι</label><label class="ck"><input type="radio" name="${n}" value="no" id="f-${n}-no">Όχι</label></span>${err(n)}</div>`;
-  const ok = (n, text) => `<label class="ck"><input type="checkbox" id="f-${n}" name="${n}"><span>${text}</span></label>${err(n)}`;
-  const step = (n, title, body, sub = '') => `<section class="step" aria-labelledby="s${n}"><h2 id="s${n}"><span>0${n} |</span> ${title}${sub ? ` <small>${sub}</small>` : ''}</h2>${body}</section>`;
   return `<!doctype html>
 <html lang="el"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -143,4 +145,4 @@ ${ok('declaration', 'Αποδέχομαι τη Δήλωση Μέλους (δεσ
 </body></html>`;
 }
 
-module.exports = { parseApplication, applicationPage, detailSections, termsHtml, MEDIA, TERMS_VERSION };
+module.exports = { err, f, ok, step, esc, CLUB_EMAIL, SEASON, parseApplication, applicationPage, detailSections, termsHtml, MEDIA, TERMS_VERSION };

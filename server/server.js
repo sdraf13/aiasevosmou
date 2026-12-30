@@ -9,6 +9,7 @@ const { loadSchedule, localNow, sessionFor } = require('./schedule');
 const { startReminderLoop } = require('./reminders');
 const createAdmin = require('./admin');
 const { applicationPage } = require('./application');
+const { academyPage } = require('./academy');
 const createLifelong = require('./lifelong');
 
 const MIME = {
@@ -176,6 +177,7 @@ const server = http.createServer(async (req, res) => {
     if (PUBLIC_API.includes(p)) return await lifelong.handlePublic(req, res, p);
     if (p === '/api/health') return json(res, 200, { ok: true, dryRun: cfg.DRY_RUN });
     if (p === '/aitisi' || p === '/aitisi.html') return send(res, 200, applicationPage(localNow('Europe/Athens').day));
+    if (p === '/aitisi-akadimia') return send(res, 200, academyPage(localNow('Europe/Athens').day));
     if (p === '/melos') return serveStatic(res, '/melos.html');
     if (p === '/poll') return await handlePoll(req, res, url);
     if (p === '/unsubscribe') return handleUnsubscribe(res, url);

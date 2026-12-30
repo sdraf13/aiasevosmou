@@ -86,14 +86,17 @@
   const nameKey = s => norm(s).split(/[^a-zα-ω]+/).filter(Boolean).sort().join(' ');
   const digits = s => String(s || '').replace(/\D/g, '').slice(-10);
   // Υπάρχει ήδη μέλος που μοιάζει με τον αιτούντα; (ίδιο όνομα ή ίδια επικοινωνία)
-  const matches = (D, app) => list(D, 'athletes').filter(a => !a.conf && isLife(D, a.team) && (nameKey(a.name) === nameKey(app.last_name + ' ' + app.first_name)
+  // Στην ακαδημία μετρά μόνο το όνομα, γιατί τα αδέλφια έχουν την ίδια επικοινωνία.
+  const matches = (D, app) => app.kind === 'aca' ? list(D, 'athletes').filter(a => !isLife(D, a.team) && nameKey(a.name) === nameKey(app.last_name + ' ' + app.first_name)).map(a => ({ id: a.id, name: a.name }))
+    : list(D, 'athletes').filter(a => !a.conf && isLife(D, a.team) && (nameKey(a.name) === nameKey(app.last_name + ' ' + app.first_name)
     || (app.email && norm(a.email) === norm(app.email)) || (app.phone && digits(a.phone) === digits(app.phone)))).map(a => ({ id: a.id, name: a.name }));
   // Το έγγραφο του μέλους μετά την έγκριση. Σε υπάρχον μέλος συμπληρώνονται μόνο τα κενά του.
   function memberFrom(D, app, { team, from, link }) {
     const old = link ? D.athletes?.[link] : null;
-    const base = { name: (app.last_name + ' ' + app.first_name).trim(), phone: app.phone || '', email: app.email || '', dob: app.birth_date || '' };
+    const base = { name: (app.last_name + ' ' + app.first_name).trim(), phone: app.phone || '', email: app.email || '', dob: app.birth_date || '',
+      ...(app.kind === 'aca' ? { parent: app.parent || '', note: app.clothing_size ? 'Μέγεθος: ' + app.clothing_size : '' } : {}) };
     if (!old) return { ...base, team, also: [], pays: [], ...(from ? { from } : {}) };
-    const n = { ...old, off: false }; for (const k in base) if (!n[k]) n[k] = base[k];
+    const n = { ...old, off: false }; delete n.conf; for (const k in base) if (!n[k]) n[k] = base[k];
     if (team !== n.team) { n.team = team; n.also = (n.also || []).filter(x => x !== team); }
     if (from) n.from = from;
     return n;
