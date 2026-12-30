@@ -24,6 +24,7 @@ async function sendEmail({ to, name, subject, text, html }) {
   await brevo('/smtp/email', {
     sender: { name: cfg.EMAIL_FROM_NAME, email: cfg.EMAIL_FROM },
     to: [{ email: to, name }],
+    ...(cfg.EMAIL_REPLY_TO ? { replyTo: { email: cfg.EMAIL_REPLY_TO } } : {}),
     subject,
     textContent: text,
     htmlContent: html,

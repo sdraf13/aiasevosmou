@@ -31,6 +31,8 @@ module.exports = {
   DRY_RUN: env.DRY_RUN !== 'false',
   BREVO_API_KEY: env.BREVO_API_KEY || '',
   EMAIL_FROM: env.EMAIL_FROM || '',
+  // Πού πηγαίνουν οι απαντήσεις των παραληπτών
+  EMAIL_REPLY_TO: env.EMAIL_REPLY_TO || env.CLUB_EMAIL || '',
   EMAIL_FROM_NAME: env.EMAIL_FROM_NAME || 'Αίας Ευόσμου Volleyball',
   SMS_SENDER: env.SMS_SENDER || 'AiasVolley',
   SMS_LATIN: env.SMS_LATIN === 'true',

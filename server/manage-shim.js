@@ -16,6 +16,7 @@
     docs = j.docs; rev = j.rev; A.acc = j.acc; subs.forEach(tell);
   }
   A.post = async (p, b) => { const r = await send(p, b); rev = ''; await pull(); return r; };
+  A.pull = pull;
   const write = async (path, data) => {
     const [coll, id] = path.split('/'); busy++;
     try { await send('write', { coll, id, data }); } finally { busy--; }

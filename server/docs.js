@@ -26,7 +26,7 @@ function put(coll, id, data) {
   if (data == null) db.prepare('DELETE FROM docs WHERE coll = ? AND id = ?').run(coll, id);
   else {
     const j = JSON.stringify(data);
-    if (typeof data !== 'object' || Array.isArray(data) || j.length > 256 * 1024) throw new Error('bad data');
+    if (typeof data !== 'object' || Array.isArray(data) || j.length > (coll === 'msgs' ? 1024 : 256) * 1024) throw new Error('bad data');
     db.prepare('INSERT INTO docs (coll, id, data) VALUES (?, ?, ?) ON CONFLICT(coll, id) DO UPDATE SET data = excluded.data').run(coll, id, j);
   }
   cache = null; rev++;

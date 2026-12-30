@@ -29,6 +29,7 @@ const json = (res, status, obj) => send(res, status, JSON.stringify(obj), 'appli
 function readBody(req, limit = 50_000) {
   return new Promise((resolve, reject) => {
     let data = '';
+    req.setEncoding('utf8'); // αλλιώς ένα ελληνικό γράμμα μπορεί να κοπεί στα δύο
     req.on('data', c => { data += c; if (data.length > limit) { reject(new Error('too large')); req.destroy(); } });
     req.on('end', () => resolve(data));
     req.on('error', reject);

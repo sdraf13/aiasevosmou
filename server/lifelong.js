@@ -23,9 +23,9 @@ module.exports = function ({ send, json, parseBody, normalizePhone, limited, cli
   const accByName = u => db.prepare('SELECT * FROM accounts WHERE username = ?').get(String(u || '').trim().toLowerCase());
 
   // ---- μηνύματα. Επιστρέφει { how, ok, detail }
+  const toHtml = lines => `<div style="font-family:Arial,sans-serif;font-size:16px;color:#18213a;max-width:540px">${lines.map(l => `<p>${esc(l).replace(/\n/g, '<br>').replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" style="color:#b5202b">${u}</a>`)}</p>`).join('')}</div>`;
   async function deliver(a, subject, lines, sms) {
-    const text = lines.join('\n\n');
-    const html = `<div style="font-family:Arial,sans-serif;font-size:16px;color:#18213a;max-width:540px">${lines.map(l => `<p>${esc(l).replace(/\n/g, '<br>').replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" style="color:#b5202b">${u}</a>`)}</p>`).join('')}</div>`;
+    const text = lines.join('\n\n'), html = toHtml(lines);
     const how = a.email ? 'email' : 'sms';
     try {
       const phone = normalizePhone(a.phone);
@@ -166,6 +166,32 @@ module.exports = function ({ send, json, parseBody, normalizePhone, limited, cli
     return j(404, { error: 'Δεν βρέθηκε.' });
   }
 
+  // ---- μαζικά email. Ένα χωριστό email ανά παραλήπτη, και η κατάσταση του καθενός στο ιστορικό (msgs)
+  const MAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/, busy = new Set();
+  const fill = (t, v) => t.replace(/\{([^{}]+)\}/g, (x, k) => v && Object.hasOwn(v, k) ? v[k] : x);
+  async function sendBatch(id) {
+    if (busy.has(id)) return; busy.add(id);
+    const left = S.all().msgs[id].l.map((x, i) => i).filter(i => S.all().msgs[id].l[i].s === 'q'), done = {};
+    // Η κατάσταση γράφεται πάνω στο τωρινό έγγραφο. Αν σβήστηκε στο μεταξύ, η αποστολή σταματά.
+    const save = () => { const m = S.all().msgs[id]; if (!m) return false; if (Object.keys(done).length) S.put('msgs', id, { ...m, l: m.l.map((x, i) => done[i] ? { ...x, ...done[i] } : x) }); return true; };
+    try {
+      for (let k = 0; k < left.length; k += 5) {
+        const m = S.all().msgs[id]; if (!m) return;
+        await Promise.all(left.slice(k, k + 5).map(async i => {
+          const x = m.l[i], text = fill(m.body, x.v);
+          try {
+            if (cfg.DRY_RUN) { done[i] = { s: 'no', r: 'Δοκιμαστική λειτουργία' }; return; }
+            await sendEmail({ to: x.e, name: x.n, subject: fill(m.sub, x.v).replace(/\s+/g, ' '), text, html: toHtml(text.split(/\n{2,}/)) });
+            done[i] = { s: 'ok', r: '' };
+          } catch (e) { console.error(e.message); done[i] = { s: 'no', r: /\b40[02]\b/.test(e.message) ? 'Λάθος διεύθυνση ή όριο του Brevo' : 'Δεν στάλθηκε' }; }
+        }));
+        if (!save()) return;
+      }
+    } finally { busy.delete(id); }
+  }
+  // Αν ο server σταμάτησε στη μέση, όσα έμειναν φαίνονται ως αποτυχημένα και στέλνονται ξανά με ένα κουμπί
+  for (const [id, m] of Object.entries(S.all().msgs)) if (m.l?.some(x => x.s === 'q')) S.put('msgs', id, { ...m, l: m.l.map(x => x.s === 'q' ? { ...x, s: 'no', r: 'Διακόπηκε, ίσως στάλθηκε' } : x) });
+
   // ---- διαχείριση (έχει ήδη ελεγχθεί ο κωδικός διαχειριστή)
   const snapshot = () => ({ rev: S.rev(), docs: S.all(), acc: Object.fromEntries(db.prepare('SELECT athlete_id, username, must_change, sent, last_login FROM accounts').all().map(a => [a.athlete_id, { user: a.username, first: !!a.must_change, sent: a.sent, last: a.last_login }])) });
   async function handleManage(req, res, url) {
@@ -176,7 +202,7 @@ module.exports = function ({ send, json, parseBody, normalizePhone, limited, cli
     if (p === '/api/docs') return url.searchParams.get('rev') === String(S.rev()) ? j(200, { same: true }) : j(200, snapshot());
     if (req.method !== 'POST') return j(404, { error: 'Δεν βρέθηκε.' });
     if (!sameSite(req)) return j(403, { error: 'Μη έγκυρο αίτημα.' });
-    let b; try { b = await parseBody(req, p === '/api/restore' ? 20_000_000 : 400_000); } catch { return j(400, { error: 'Μη έγκυρα δεδομένα.' }); }
+    let b; try { b = await parseBody(req, p === '/api/restore' ? 20_000_000 : p === '/api/mail' ? 2_000_000 : 400_000); } catch { return j(400, { error: 'Μη έγκυρα δεδομένα.' }); }
     const D = S.all();
     if (p === '/api/write') { try { S.put(String(b.coll), String(b.id), b.data); } catch { return j(400, { error: 'Μη έγκυρα δεδομένα.' }); } return j(200, { ok: true, rev: S.rev() }); }
     if (p === '/api/restore') { try { return j(200, { ok: true, n: S.restore(b) }); } catch (e) { return j(400, { error: /[Α-ω]/.test(e.message) ? e.message : 'Το αρχείο δεν διαβάστηκε.' }); } }
@@ -200,6 +226,23 @@ module.exports = function ({ send, json, parseBody, normalizePhone, limited, cli
       const r = !b.notify ? null : a.kind === 'aca' ? await deliver({ ...a, name: a.parent }, 'Η αίτηση εγγραφής στην ακαδημία βόλεϊ', ['Καλησπέρα σας,', `ευχαριστούμε για το ενδιαφέρον σας. Αυτή τη στιγμή δεν μπορούμε να δεχτούμε την αίτηση για ${a.first_name} ${a.last_name}.` + (why ? ' ' + why : ''), 'Για απορίες απαντήστε μας ή στείλτε στο info@aiasevosmou.gr.', 'ΑΠΣ Αίας Ευόσμου, Τμήμα Volleyball'], `ΑΠΣ Αίας Volleyball: δεν μπορούμε να δεχτούμε αυτή τη στιγμή την αίτηση για ${a.first_name} ${a.last_name}. ` + why)
         : await deliver({ ...a, name: a.first_name + ' ' + a.last_name }, 'Η αίτησή σου στο AIAS Lifelong Volleyball', [`Γεια σου ${a.first_name},`, 'ευχαριστούμε για το ενδιαφέρον σου. Αυτή τη στιγμή δεν μπορούμε να δεχτούμε την αίτησή σου.' + (why ? ' ' + why : ''), 'Για απορίες απάντησέ μας ή στείλε στο info@aiasevosmou.gr.', 'ΑΠΣ Αίας Ευόσμου, Lifelong Volleyball'], 'AIAS Lifelong: δεν μπορούμε να δεχτούμε την αίτησή σου αυτή τη στιγμή. ' + why);
       return j(200, { ok: true, sent: r?.ok ?? null, detail: r?.detail || '' });
+    }
+    if (p === '/api/mail') {
+      const s = (x, n) => String(x ?? '').slice(0, n), l = (Array.isArray(b.l) ? b.l : []).slice(0, 1000)
+        .map(x => ({ n: s(x?.n, 120), e: s(x?.e, 190).trim().toLowerCase(), ...(x?.v && typeof x.v === 'object' ? { v: Object.fromEntries(Object.entries(x.v).slice(0, 10).map(([k, v]) => [s(k, 20), s(v, 1500)])) } : {}), s: 'q' })).filter(x => MAIL.test(x.e));
+      const sub = s(b.sub, 200).trim(), body = s(b.body, 20000).trim();
+      if (!sub || !body || !l.length) return j(400, { error: 'Χρειάζεται θέμα, κείμενο και τουλάχιστον ένας παραλήπτης.' });
+      const id = 'e' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'), t = localNow('Europe/Athens');
+      try { S.put('msgs', id, { at: t.day + 'T' + new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Athens' }).slice(0, 5), sub, body, to: s(b.to, 120), au: s(b.au, 1), n: l.length, how: 'send', l }); }
+      catch { return j(400, { error: 'Πολύ μεγάλη αποστολή. Χώρισέ την σε δύο.' }); }
+      sendBatch(id).catch(e => console.error(e));
+      return j(200, { ok: true, id, dry: cfg.DRY_RUN });
+    }
+    if (p === '/api/retry') {
+      const m = D.msgs[b.id]; if (!m || m.how !== 'send' || busy.has(b.id)) return j(409, { error: 'Δεν γίνεται τώρα.' });
+      S.put('msgs', b.id, { ...m, l: m.l.map(x => x.s === 'no' ? { ...x, s: 'q', r: '' } : x) });
+      sendBatch(b.id).catch(e => console.error(e));
+      return j(200, { ok: true });
     }
     if (p === '/api/account') {
       const a = D.athletes[b.id]; if (!a || !core.portal(D, b.id, today())) return j(400, { error: 'Δεν είναι ενεργό μέλος Lifelong.' });
