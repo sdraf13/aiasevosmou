@@ -39,6 +39,12 @@
     return Math.max(0, Math.round(v * 100) / 100);
   }
 
+  // Οφειλές περασμένων ετών (a.old), χωριστά από τη φετινή συνδρομή
+  function oldOf(a) {
+    return (a.old || []).map(x => ({ y: x.y, f: x.f, what: x.what || '', amt: +x.amt,
+      open: Math.max(0, +x.amt - (x.pays || []).reduce((s, p) => s + +p.amt, 0)) })).filter(x => x.open > 0);
+  }
+
   // Ένας μήνας χρεώνεται ολόκληρος με την πρώτη παρουσία, εκτός αν έχει οριστεί αλλιώς (a.lm)
   function account(D, id, today) {
     const a = { ...D.athletes[id], id }, life = isLife(D, a.team), pres = presence(D, id);
@@ -53,7 +59,8 @@
       if (m <= today.slice(0, 7) || own) rows.push({ month: m, charge: c, state: st, visits: pres[m] || 0, open: Math.max(0, Math.min(c, c - left)) });
       left -= c;
     }
-    return { rate, life, kit, total, paid, debt: Math.max(0, total - paid), credit: life ? Math.max(0, paid - total) : 0, rows,
+    const old = oldOf(a);
+    return { old, oldDebt: old.reduce((s, x) => s + x.open, 0), rate, life, kit, total, paid, debt: Math.max(0, total - paid), credit: life ? Math.max(0, paid - total) : 0, rows,
       pays: pays.map(p => ({ d: p.d, amt: +p.amt, how: p.how || '', f: p.f || 'Συνδρομή' })) };
   }
 

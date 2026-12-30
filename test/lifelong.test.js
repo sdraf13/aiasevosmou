@@ -118,3 +118,10 @@ test('εκπτωτικά πακέτα', () => {
   assert.deepEqual([r({ team: 'a' }), r({ team: 'a', pack: 'p', fee: null }), r({ team: 'a', pack: 'e' }), r({ team: 'l', pack: 'p' }), r({ team: 'l', pack: 'e' }), r({ team: 'l', pack: 't' }), r({ team: 'a', pack: 'p', fee: 100 }), r({ team: 'a', pack: 'χ' })],
     [350, 280, 300, 40, 0, 30, 100, 350]);
 });
+
+test('οφειλές περασμένων ετών', () => {
+  const D = { teams: { l: { cat: 'life', fee: 40 } }, settings: { main: { start: '2026-09', end: '2027-05' } }, athletes: { m: { name: 'Μ', team: 'l', pays: [],
+    old: [{ id: 'a', y: '2025-26', f: 'Συνδρομή', amt: 100, pays: [{ amt: 60, d: '2026-12-01' }] }, { id: 'b', y: '2024-25', f: 'Ρουχισμός', amt: 50, pays: [{ amt: 50, d: '2026-12-01' }] }] } } };
+  const r = core.account(D, 'm', '2026-12-30');
+  assert.deepEqual([r.debt, r.oldDebt, r.old], [0, 40, [{ y: '2025-26', f: 'Συνδρομή', what: '', amt: 100, open: 40 }]]);
+});
