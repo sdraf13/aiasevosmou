@@ -79,7 +79,7 @@
       }
     }
     const events = list(D, 'events').filter(e => ['match', 'extra', 'meet'].includes(e.kind) && e.date >= today && (e.pub ? !e.team || mine.includes(e.team) || !isLife(D, e.team) : e.kind !== 'meet' && mine.includes(e.team)))
-      .map(e => ({ kind: e.kind, date: e.date, s: e.s || '', e: e.e || '', title: e.title || '', venue: venue(e.venue), text: e.pub ? e.note || '' : '' }));
+      .map(e => ({ kind: e.kind, date: e.date, s: e.s || '', e: e.e || '', title: (e.title || '') + (e.res ? ' ' + e.res : ''), venue: venue(e.venue) || e.pl || '', text: e.pub ? e.note || '' : '' }));
     const by = (x, y) => (x.date + x.s).localeCompare(y.date + y.s);
     return { trainings: out.sort(by), events: events.sort(by) };
   }
