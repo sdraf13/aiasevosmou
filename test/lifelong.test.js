@@ -112,3 +112,9 @@ test('χρεώσεις και πρόγραμμα', () => {
   assert.doesNotMatch(JSON.stringify(p), /μυστικό|εσωτερικό/);
   assert.equal(core.username('ΠΑΠΑΔΟΠΟΥΛΟΣ ΓΙΩΡΓΟΣ', u => u === 'papadopoulos.g'), 'papadopoulos.g2');
 });
+
+test('εκπτωτικά πακέτα', () => {
+  const D = { teams: { a: { cat: 'aca', fee: 350 }, l: { cat: 'life', fee: 40 } }, packs: { p: { kind: 'pct', val: 20, cat: 'y' }, e: { kind: 'eur', val: 50, cat: '' }, t: { kind: 'price', val: 30, cat: 'life' } } }, r = a => core.rateOf(D, a);
+  assert.deepEqual([r({ team: 'a' }), r({ team: 'a', pack: 'p', fee: null }), r({ team: 'a', pack: 'e' }), r({ team: 'l', pack: 'p' }), r({ team: 'l', pack: 'e' }), r({ team: 'l', pack: 't' }), r({ team: 'a', pack: 'p', fee: 100 }), r({ team: 'a', pack: 'χ' })],
+    [350, 280, 300, 40, 0, 30, 100, 350]);
+});

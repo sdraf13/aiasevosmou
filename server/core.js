@@ -30,10 +30,19 @@
     return o;
   }
 
+  // Δικό του ποσό, αλλιώς εκπτωτικό πακέτο, αλλιώς του τμήματος
+  function rateOf(D, a) {
+    const base = +(D.teams?.[a.team]?.fee ?? 0), p = D.packs?.[a.pack];
+    if (a.fee != null) return +a.fee;
+    if (!p || (p.cat && (p.cat === 'life') !== isLife(D, a.team))) return base;
+    const v = p.kind === 'pct' ? base * (100 - p.val) / 100 : p.kind === 'price' ? Math.min(base, +p.val) : base - p.val;
+    return Math.max(0, Math.round(v * 100) / 100);
+  }
+
   // Ένας μήνας χρεώνεται ολόκληρος με την πρώτη παρουσία, εκτός αν έχει οριστεί αλλιώς (a.lm)
   function account(D, id, today) {
     const a = { ...D.athletes[id], id }, life = isLife(D, a.team), pres = presence(D, id);
-    const rate = +(a.fee ?? D.teams?.[a.team]?.fee ?? 0);
+    const rate = rateOf(D, a);
     const pays = (a.pays || []).filter(p => inSeason(D, p.d)).sort((x, y) => y.d.localeCompare(x.d));
     const paid = pays.reduce((s, p) => s + +p.amt, 0), kit = life ? +(a.kit ?? 0) : 0;
     let left = paid - kit, total = kit + (life ? 0 : rate); const rows = [];
@@ -108,5 +117,5 @@
     const [l, f] = String(name).trim().split(/\s+/), b = (latin(l) || 'melos').slice(0, 20) + (f && latin(f) ? '.' + latin(f)[0] : '');
     for (let i = 1; ; i++) { const u = i > 1 ? b + i : b; if (!taken(u)) return u; }
   }
-  return { months, presence, account, agenda, portal, matches, memberFrom, username, isLife, teamsOf, add };
+  return { months, presence, rateOf, account, agenda, portal, matches, memberFrom, username, isLife, teamsOf, add };
 });
