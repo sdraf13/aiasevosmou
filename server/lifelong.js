@@ -228,12 +228,13 @@ module.exports = function ({ send, json, parseBody, normalizePhone, limited, cli
       return j(200, { ok: true, sent: r?.ok ?? null, detail: r?.detail || '' });
     }
     if (p === '/api/mail') {
+      if (b.ok !== true) return j(400, { error: 'Το μήνυμα χρειάζεται έλεγχο και έγκριση πριν σταλεί.' });
       const s = (x, n) => String(x ?? '').slice(0, n), l = (Array.isArray(b.l) ? b.l : []).slice(0, 1000)
         .map(x => ({ n: s(x?.n, 120), e: s(x?.e, 190).trim().toLowerCase(), ...(x?.v && typeof x.v === 'object' ? { v: Object.fromEntries(Object.entries(x.v).slice(0, 10).map(([k, v]) => [s(k, 20), s(v, 1500)])) } : {}), s: 'q' })).filter(x => MAIL.test(x.e));
       const sub = s(b.sub, 200).trim(), body = s(b.body, 20000).trim();
       if (!sub || !body || !l.length) return j(400, { error: 'Χρειάζεται θέμα, κείμενο και τουλάχιστον ένας παραλήπτης.' });
       const id = 'e' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'), t = localNow('Europe/Athens');
-      try { S.put('msgs', id, { at: t.day + 'T' + new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Athens' }).slice(0, 5), sub, body, to: s(b.to, 120), au: s(b.au, 1), u: b.u === 'life' ? 'life' : '', n: l.length, how: 'send', l }); }
+      try { const at = t.day + 'T' + new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Athens' }).slice(0, 5); S.put('msgs', id, { at, apv: at, sub, body, to: s(b.to, 120), au: s(b.au, 1), u: b.u === 'life' ? 'life' : '', n: l.length, how: 'send', l }); }
       catch { return j(400, { error: 'Πολύ μεγάλη αποστολή. Χώρισέ την σε δύο.' }); }
       sendBatch(id).catch(e => console.error(e));
       return j(200, { ok: true, id, dry: cfg.DRY_RUN });

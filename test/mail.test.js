@@ -18,9 +18,10 @@ before(async () => {
 after(() => { srv.kill(); fs.rmSync(dir, { recursive: true, force: true }); });
 
 test('μαζική αποστολή, ιστορικό και επανάληψη', async () => {
-  assert.equal((await adm('mail', { sub: 'α', body: 'β', l: [{ n: 'x', e: 'όχι email' }] })).status, 400);
+  assert.equal((await adm('mail', { ok: true, sub: 'α', body: 'β', l: [{ n: 'x', e: 'όχι email' }] })).status, 400);
   const l = [{ n: 'Άννα', e: 'a@example.com', v: { όνομα: 'Άννα' } }, { n: 'Κακός', e: 'bad@example.com', v: { όνομα: '<b>' } }, ...Array.from({ length: 12 }, (_, i) => ({ n: 'Μ' + i, e: `m${i}@example.com` }))];
-  const r = await adm('mail', { sub: 'Νέα για {όνομα}', body: 'Γεια {όνομα},\n\n[κείμενο] {άγνωστο}', to: 'Γονείς', au: 'p', l });
+  assert.equal((await adm('mail', { sub: 'Χωρίς έγκριση', body: 'β', l })).status, 400);
+  const r = await adm('mail', { ok: true, sub: 'Νέα για {όνομα}', body: 'Γεια {όνομα},\n\n[κείμενο] {άγνωστο}', to: 'Γονείς', au: 'p', l });
   assert.equal(r.status, 200);
   let m = await settled(r.id);
   assert.equal(m.l.filter(x => x.s === 'ok').length, 13); assert.equal(m.l[1].s, 'no'); assert.equal(m.to, 'Γονείς'); assert.match(m.body, /{όνομα}/);
