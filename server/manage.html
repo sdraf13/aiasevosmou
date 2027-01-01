@@ -1258,9 +1258,16 @@ KEEP.ledger=(f=>d=>(f?f(d):true)&&(snL().length<2||snOf(d.d||'')===snK()))(KEEP.
 {const f0=F.settings;F.settings=k=>{const o=f0(k);return snK()===snB0||o.id!=='main'?o:{...o,f:o.f.filter(x=>x[0]?.[0]!=='start'),val:null}}}
 
 /* Η διόρθωση μιας περιόδου βρίσκεται μέσα στη «Νέα περίοδος». */
-{const f0=F.season;F.season=k=>{const o=f0(k);return o&&!k?{...o,post:(o.post||'')+`<h3 style="margin-top:22px">Διόρθωση περιόδου</h3><div class="list">${snL().slice().reverse().map(x=>`<div class="it"><span><b>${E(x.id)}</b>${x.id===snCur()?' <span class="mut small">τρέχουσα</span>':''}<br><span class="small mut">${fm(x.start)} έως ${fm(x.end)}</span></span>${B('Διόρθωση','season',x.id)}</div>`).join('')}</div>`}:o}}
+{const f0=F.season;F.season=k=>{const o=f0(k);return o&&!k?{...o,post:(o.post||'')+`<details style="margin-top:18px"><summary>Διόρθωση μηνών σε περίοδο που υπάρχει</summary><div class="list">${snL().slice().reverse().map(x=>`<div class="it"><span><b>${E(x.id)}</b>${x.id===snCur()?' <span class="mut small">τρέχουσα</span>':''}<br><span class="small mut">${fm(x.start)} έως ${fm(x.end)}</span></span>${B('Διόρθωση','season',x.id)}</div>`).join('')}</div></details>`}:o}}
 /* Η δημιουργία δείχνει τι γίνεται, και αν δεν αποθηκευτεί ανοίγει ξανά η φόρμα με τον λόγο. */
 {const f0=F.season;F.season=k=>{const o=f0(k);if(!o||k||!o.save)return o;return{...o,save:async v=>{snSay('Δημιουργείται η περίοδος '+v.y+'. Μην κλείσεις τη σελίδα.');let bad='';try{await o.save(v)}catch(e){bad=e?.message||'άγνωστο'}snSay('');if(!snL().some(x=>x.id===v.y)){open('season','',v);$('err').textContent='Η περίοδος δεν αποθηκεύτηκε. Κάνε ανανέωση της σελίδας και δοκίμασε ξανά. Κωδικός: '+(bad||snE||'άγνωστο')}}}}}
+/* Μήνας άλλης χρονιάς στη διόρθωση σημαίνει νέα περίοδο: ανοίγει η φόρμα της με τους μήνες που έγραψε, και η παλιά δεν αλλάζει. */
+let snW=null;
+{const yId=m=>m.slice(0,4)+'-'+String(+m.slice(0,4)+1).slice(2),f0=F.season;F.season=k=>{const o=f0(k);if(!o)return o;
+if(!k)return{...o,save:async v=>{const w=snW;snW=null;await o.save(v);if(w&&w.y===v.y&&snL().some(x=>x.id===v.y)){if(!await snPut('settings','seasons',{L:snRaw.settings.seasons.L.map(x=>x.id===v.y?{...x,start:w.start,end:w.end}:x)}))toast('Η περίοδος άνοιξε, αλλά οι μήνες δεν άλλαξαν. Διόρθωσέ τους από τη «Νέα περίοδος».');gk='';draw()}}};
+return{...o,pre:`<p class="mut">Εδώ αλλάζουν μόνο οι μήνες της ${k}. Για νέα περίοδο πάτα «Νέα περίοδος».</p>`,val:v=>{const y=yId(v.start);return v.end<v.start?'Ο τελευταίος μήνας είναι πριν από τον πρώτο.':y===k?'':snL().some(x=>x.id===y)?'Ο πρώτος μήνας ανήκει στην περίοδο '+y+', που υπάρχει ήδη.':snYs().includes(y)?'':'Ο πρώτος μήνας πρέπει να είναι μέσα στο '+k.slice(0,4)+'.'},
+save:async v=>{const y=yId(v.start);if(y===k)return o.save(v);await new Promise(r=>setTimeout(r,60));open('season','',{...F.season('').v,y});snW={y,start:v.start,end:v.end};$('err').textContent='Οι μήνες ανήκουν στην περίοδο '+y+'. Η '+k+' δεν άλλαξε. Πάτα «Δημιουργία» για να ανοίξει η '+y+'.'}}}}
+$('dlg').addEventListener('close',()=>{if($('dlg').dataset.f==='season')setTimeout(()=>{if(!$('dlg').open)snW=null},0)});
 
 /* Οργανόγραμμα στην αρχική. Θέσεις από τη συλλογή roles. r.pid = θέση από πάνω ('ds' = Δ.Σ.). Χωρίς pid διαβάζεται από το κείμενο «Αναφέρεται σε». */
 const ogU={},ogA=()=>AR==='mm'?arr('roles'):whole(()=>arr('roles')),ogR=()=>ogA().filter(r=>!r.ogx).sort((a,b)=>(a.ord??99)-(b.ord??99)||by('name')(a,b)),ogF=(L,w,me)=>L.find(x=>x.id!==me&&norm(x.name).startsWith(norm(w)))?.id,
