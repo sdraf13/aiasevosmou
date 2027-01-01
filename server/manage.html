@@ -157,7 +157,7 @@ body[data-ar=agn]{--fill:#7d1220;--acc:light-dark(#96182a,#ff9aa6)}body[data-ar=
 .gcard{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;padding:13px 16px;min-height:92px}.gcard .gtx{align-self:end}.gcard h2{font-size:20px;margin:0}.gcard .gtx p{display:none}.gcard .gn{margin:0;align-self:start;font-weight:400;font-size:15px}.gw{display:inline}.gw::before{content:", "}
 .gcard button{grid-column:2;grid-row:1/3;width:auto;min-width:104px;min-height:50px;padding:0 18px;font-size:17px}.gcard button::after{content:"";position:absolute;inset:0}}</style>
 <div id="wm" aria-hidden="true"></div>
-<header id="hd"><div class="wrap"><div class="top"><div><b id="an"></b><span class="small" id="asn">ΑΠΣ Αίας Ευόσμου</span></div><div class="xit"><span class="small" id="st">Φορτώνει τα στοιχεία…</span><button data-a="exit">Έξοδος</button></div></div><nav id="nav" aria-label="Ενότητες"></nav></div></header>
+<header id="hd"><div class="wrap"><div class="top"><div><b id="an"></b><span class="small" id="asn">ΑΠΣ Αίας Ευόσμου</span></div><div class="xit"><span class="small" id="st">Φορτώνει τα στοιχεία…</span><button data-a="exit">Αρχική σελίδα</button></div></div><nav id="nav" aria-label="Ενότητες"></nav></div></header>
 <div id="note" hidden><div class="wrap" id="notet"></div></div>
 <main class="wrap" id="v"><h1>Διαχείριση τμήματος</h1><p class="mut" style="margin-top:10px">Φορτώνει τα στοιχεία…</p></main>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
@@ -1569,13 +1569,13 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=
  if(d.save){if(await d.save(v)&&!d.quiet)toast('Αποθηκεύτηκε.');return}if(await wr(d.c,id,{...d.v,...S[d.c][id],...v}))toast('Αποθηκεύτηκε.')});
 $('dlg').addEventListener('close',()=>cur=null);addEventListener('hashchange',route);
 const note=t=>{$('note').hidden=!t;$('notet').textContent=t||''};
-const start=async h=>{if(h?.U)U={...U,...h.U};if(h?.ar)AR=h.ar;route();const got=new Set();let tm;const fin=()=>{ready=true;clearTimeout(tm);note('');$('st').textContent=db?'Αποθηκεύεται αυτόματα':'Χωρίς αποθήκευση';paint();if(h?.d&&F[h.d.f])open(h.d.f,h.d.k,h.d.v)};
+const GV=2,start=async h=>{if(h?.U)U={...U,...h.U};if(h?.ar&&(h.g===GV||h.d))AR=h.ar;route();const got=new Set();let tm;const fin=()=>{ready=true;clearTimeout(tm);note('');$('st').textContent=db?'Αποθηκεύεται αυτόματα':'Χωρίς αποθήκευση';paint();if(h?.d&&F[h.d.f])open(h.d.f,h.d.k,h.d.v)};
  tm=setTimeout(()=>note('Τα στοιχεία αργούν να φορτώσουν. Μη συμπληρώσεις κάτι ακόμη.'),10000);
  const C=self.claude;if(C?.use)C.use('downloads').then(x=>{dls=x;if(ready)draw()}).catch(()=>{});
  try{db=C?.use?await C.use('db'):null}catch{db=null}
  if(!db){fin();note('Εδώ δεν υπάρχει αποθήκευση, οπότε ό,τι γράψεις θα χαθεί. Άνοιξε την εφαρμογή από το claude.ai με τον λογαριασμό σου.');return}
  COL.forEach(c=>db.collection(c).limit(1000).onSnapshot(s=>{{const o={};s.docs.forEach(d=>o[d.id]=d.data());snLoad(c,o)}if(!s.metadata.fromCache)got.add(c);if(!ready&&got.size===COL.length)fin();else draw()},()=>{ready=false;clearTimeout(tm);$('st').textContent='Χωρίς σύνδεση';note('Χάθηκε η σύνδεση με τα στοιχεία. Άνοιξε ξανά την εφαρμογή.')}))};
-const hot=self.claude?.hot;hot?.snapshot?.(()=>({U,ar:AR,d:cur&&F[cur.f](cur.k)?.f?{...cur,v:read()}:null}));
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({U,g:GV,ar:AR,d:cur&&F[cur.f](cur.k)?.f?{...cur,v:read()}:null}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
