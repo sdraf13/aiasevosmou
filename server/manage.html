@@ -155,6 +155,9 @@ body[data-ar=agn]{--fill:#7d1220;--acc:light-dark(#96182a,#ff9aa6)}body[data-ar=
 .scene{width:130%;margin-left:-15%;height:150px}.gcard .gtx p{display:none}.gcard .gn{font-size:15px}.gcard button{min-height:46px;font-size:17px}}
 @media(min-width:641px) and (max-width:999px){.scene{height:220px}.gcards{width:min(100%,680px);margin:auto}}
 @media(min-width:1000px){.ghero{grid-template-columns:1fr min(50vw,640px,max(540px,calc(100vh - 190px)));align-items:stretch;overflow:hidden;background:linear-gradient(90deg,#8f1420,#0f2a63)}.scene{height:100%;width:150%;margin-left:-25%}.gcard h2{font-size:26px}}
+
+.g-mm,.g-life{grid-column:1/-1;aspect-ratio:2/.72;display:grid;grid-template-columns:1fr 1fr;gap:4px calc(2*clamp(14px,3.4vw,26px));align-content:center}.g-mm .gtx,.g-life .gtx{align-self:end}.g-mm .gn,.g-life .gn{margin:0;align-self:start}.g-mm button,.g-life button{grid-column:2;grid-row:1/3;align-self:center}
+@media(min-width:1000px){.g-mm,.g-life{aspect-ratio:2/.5}}
 </style>
 <div id="wm" aria-hidden="true"></div>
 <header id="hd"><div class="wrap"><div class="top"><div><b id="an"></b><span class="small" id="asn">ΑΠΣ Αίας Ευόσμου</span></div><div class="xit"><span class="small" id="st">Φορτώνει τα στοιχεία…</span><button data-a="exit">Αρχική σελίδα</button></div></div><nav id="nav" aria-label="Ενότητες"></nav></div></header>
@@ -897,7 +900,7 @@ document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!nWide()
 document.addEventListener('click',e=>{if(nWide()&&!e.target.closest?.('.nd'))nOp()});
 document.addEventListener('focusout',e=>{const l=e.target.closest?.('.nd');if(l&&nWide()&&e.relatedTarget&&!l.contains(e.relatedTarget))nOp()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const t=document.querySelector('.nbar [data-a=ntop][aria-expanded=true]');if(t){nOp();t.focus()}});
-const gate=()=>`<div class="gate"><div class="gtop"><div class="glo"><img src="${LI_.src}" alt="" width="58" height="57"><div><h1>ΑΠΣ Αίας Ευόσμου</h1><p>Διαχείριση τμήματος volleyball</p></div></div>${snBar()}</div><div class="ghero">${scene()}<div class="gcards">${gcard('aca')}${gcard('agn')}${gcard('life')}${gcard('mm')}</div></div>${nws()}${ready&&(dls||AI)?`<div class="gfoot"><button data-a="backup">Αντίγραφο όλων των στοιχείων</button>${AI?'<button data-a="form" data-f="restore">Επαναφορά αντιγράφου</button>':''}</div>`:''}</div>`;
+const gate=()=>`<div class="gate"><div class="gtop"><div class="glo"><img src="${LI_.src}" alt="" width="58" height="57"><div><h1>ΑΠΣ Αίας Ευόσμου</h1><p>Διαχείριση τμήματος volleyball</p></div></div>${snBar()}</div><div class="ghero">${scene()}<div class="gcards">${gcard('mm')}${gcard('aca')}${gcard('agn')}${gcard('life')}</div></div>${nws()}${ready&&(dls||AI)?`<div class="gfoot"><button data-a="backup">Αντίγραφο όλων των στοιχείων</button>${AI?'<button data-a="form" data-f="restore">Επαναφορά αντιγράφου</button>':''}</div>`:''}</div>`;
 let gk='';const paintGate=()=>{const k=[ready,!!dls,S.settings.news?.at,snK(),snL().length,ready&&[core().length,lifeM().length,wait().length,waitL().length]].join();document.body.dataset.ar='';$('v').className='';document.title='Αίας Volleyball Management';if(k===gk&&$('v').querySelector('.gate'))return;gk=k;$('v').innerHTML=gate()};
 X.enter=b=>enter(b.dataset.k);
 X.exit=()=>{AR='';GO='';gk='';if($('dlg').open)$('dlg').close();$('toast').hidden=true;history.replaceState(null,'',location.pathname+location.search);route()};
@@ -1569,7 +1572,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=
  if(d.save){if(await d.save(v)&&!d.quiet)toast('Αποθηκεύτηκε.');return}if(await wr(d.c,id,{...d.v,...S[d.c][id],...v}))toast('Αποθηκεύτηκε.')});
 $('dlg').addEventListener('close',()=>cur=null);addEventListener('hashchange',route);
 const note=t=>{$('note').hidden=!t;$('notet').textContent=t||''};
-const GV=3,start=async h=>{if(h?.U)U={...U,...h.U};if(h?.ar&&(h.g===GV||h.d))AR=h.ar;route();const got=new Set();let tm;const fin=()=>{ready=true;clearTimeout(tm);note('');$('st').textContent=db?'Αποθηκεύεται αυτόματα':'Χωρίς αποθήκευση';paint();if(h?.d&&F[h.d.f])open(h.d.f,h.d.k,h.d.v)};
+const GV=4,start=async h=>{if(h?.U)U={...U,...h.U};if(h?.ar&&(h.g===GV||h.d))AR=h.ar;route();const got=new Set();let tm;const fin=()=>{ready=true;clearTimeout(tm);note('');$('st').textContent=db?'Αποθηκεύεται αυτόματα':'Χωρίς αποθήκευση';paint();if(h?.d&&F[h.d.f])open(h.d.f,h.d.k,h.d.v)};
  tm=setTimeout(()=>note('Τα στοιχεία αργούν να φορτώσουν. Μη συμπληρώσεις κάτι ακόμη.'),10000);
  const C=self.claude;if(C?.use)C.use('downloads').then(x=>{dls=x;if(ready)draw()}).catch(()=>{});
  try{db=C?.use?await C.use('db'):null}catch{db=null}
