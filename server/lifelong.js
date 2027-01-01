@@ -234,7 +234,7 @@ module.exports = function ({ send, json, parseBody, normalizePhone, limited, cli
       const sub = s(b.sub, 200).trim(), body = s(b.body, 20000).trim();
       if (!sub || !body || !l.length) return j(400, { error: 'Χρειάζεται θέμα, κείμενο και τουλάχιστον ένας παραλήπτης.' });
       const id = 'e' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'), t = localNow('Europe/Athens');
-      try { const at = t.day + 'T' + new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Athens' }).slice(0, 5); S.put('msgs', id, { at, apv: at, sub, body, to: s(b.to, 120), au: s(b.au, 1), u: b.u === 'life' ? 'life' : '', n: l.length, how: 'send', l }); }
+      try { const at = t.day + 'T' + new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Athens' }).slice(0, 5); S.put('msgs', id, { at, apv: at, sub, body, to: s(b.to, 120), au: s(b.au, 1), u: ['life', 'agn', 'mm'].includes(b.u) ? b.u : '', n: l.length, how: 'send', l }); }
       catch { return j(400, { error: 'Πολύ μεγάλη αποστολή. Χώρισέ την σε δύο.' }); }
       sendBatch(id).catch(e => console.error(e));
       return j(200, { ok: true, id, dry: cfg.DRY_RUN });
