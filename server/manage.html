@@ -1337,8 +1337,8 @@ document.addEventListener('change',e=>{const i=e.target.id;if(i==='ma'){U.ma=e.t
 oR.mmo=k=>k==='aca'?['mm','dioikisi','']:null;oR.mmk=k=>{if(k!=='aca')return null;const n=arr('mkt').filter(x=>x.st!==mSt[3]&&x.d&&x.d<today()).length;return['mm','marketing',n?oN(n,'ενέργεια έχει','ενέργειες έχουν')+' καθυστερήσει':'',n?1:0]};oR.mml=k=>k==='aca'?['mm','xorigies','']:null;
 for(const[f,l]of[['gm',['mmo']],['com',['mmk']],['spo',['mmk']]])OF.find(x=>x[0]===f)[4].unshift(...l);
 /* Management – Marketing μέσα στο Lifelong: μία καρτέλα στο μενού, με δικές της υποκαρτέλες. Όλα διαβάζουν μόνο στοιχεία του Lifelong (AR='life'). */
-const LM=TB.mm.slice(),lmL={dioikisi:'Επισκόπηση'};
-TB.life=TB.life.filter(t=>!LM.includes(t));TB.life.splice(1,0,...LM);
+const LM=TB.mm.filter(t=>t!=='ekkremotites'); // οι εκκρεμότητες έχουν δική τους καρτέλα στο μενού
+TB.life=TB.life.filter(t=>!LM.includes(t));TB.life=TB.life.filter(t=>t!=='ekkremotites');TB.life.splice(1,0,...LM,'ekkremotites');
 KEEP.mkt=d=>LF()?d.ar==='life':true;
 const navT=()=>LF()?tabs().filter(([k])=>k==='dioikisi'||!LM.includes(k)).map(([k,t])=>k==='dioikisi'?[k,'Management – Marketing',LM.includes(tab)]:[k,t]):tabs(),
 lmN=()=>`<nav class="lmn" aria-label="Management – Marketing του Lifelong">${tabs().filter(([k])=>LM.includes(k)).map(([k,t])=>`<a href="#${k}"${k===tab?' class="on" aria-current="page"':''}>${t}</a>`).join('')}</nav>`,
