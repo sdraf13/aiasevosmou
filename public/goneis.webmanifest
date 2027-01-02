@@ -1,0 +1,23 @@
+{
+ "name": "Αίας Ευόσμου, γονείς",
+ "short_name": "Αίας γονείς",
+ "id": "/goneis",
+ "start_url": "/goneis",
+ "scope": "/",
+ "display": "standalone",
+ "lang": "el",
+ "background_color": "#f7f7f3",
+ "theme_color": "#1b3a5e",
+ "icons": [
+  {
+   "src": "/images/app-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/images/app-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

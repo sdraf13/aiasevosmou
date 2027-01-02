@@ -19,6 +19,7 @@ const secure = cfg.SITE_URL.startsWith('https://');
 const dummy = S.hash(crypto.randomBytes(12).toString('hex'));
 
 module.exports = function ({ send, json, parseBody, normalizePhone, limited, clientIp }) {
+  let portal;
   const acc = id => db.prepare('SELECT * FROM accounts WHERE athlete_id = ?').get(id);
   const accByName = u => db.prepare('SELECT * FROM accounts WHERE username = ?').get(String(u || '').trim().toLowerCase());
 
@@ -193,7 +194,7 @@ module.exports = function ({ send, json, parseBody, normalizePhone, limited, cli
   for (const [id, m] of Object.entries(S.all().msgs)) if (m.l?.some(x => x.s === 'q')) S.put('msgs', id, { ...m, l: m.l.map(x => x.s === 'q' ? { ...x, s: 'no', r: 'Διακόπηκε, ίσως στάλθηκε' } : x) });
 
   // ---- διαχείριση (έχει ήδη ελεγχθεί ο κωδικός διαχειριστή)
-  const snapshot = () => ({ rev: S.rev(), docs: S.all(), acc: Object.fromEntries(db.prepare('SELECT athlete_id, username, must_change, sent, last_login FROM accounts').all().map(a => [a.athlete_id, { user: a.username, first: !!a.must_change, sent: a.sent, last: a.last_login }])) });
+  const snapshot = () => ({ rev: S.rev(), pu: portal.info(), docs: S.all(), acc: Object.fromEntries(db.prepare('SELECT athlete_id, username, must_change, sent, last_login FROM accounts').all().map(a => [a.athlete_id, { user: a.username, first: !!a.must_change, sent: a.sent, last: a.last_login }])) });
   async function handleManage(req, res, url) {
     const p = url.pathname.slice('/diaxeirisi'.length), nc = { 'cache-control': 'no-store', 'x-frame-options': 'DENY' };
     const j = (st, o) => send(res, st, JSON.stringify(o), 'application/json; charset=utf-8', nc);
@@ -206,6 +207,7 @@ module.exports = function ({ send, json, parseBody, normalizePhone, limited, cli
     const D = S.all();
     if (p === '/api/write') { try { S.put(String(b.coll), String(b.id), b.data); } catch { return j(400, { error: 'Μη έγκυρα δεδομένα.' }); } return j(200, { ok: true, rev: S.rev() }); }
     if (p === '/api/restore') { try { return j(200, { ok: true, n: S.restore(b) }); } catch (e) { return j(400, { error: /[Α-ω]/.test(e.message) ? e.message : 'Το αρχείο δεν διαβάστηκε.' }); } }
+    if (p.startsWith('/api/p/')) return portal.manage(p.slice(7), b, j);
     if (p === '/api/approve') {
       const a = D.apps[b.id], t = D.teams[b.team];
       if (!a || a.status !== 'pending') return j(409, { error: 'Η αίτηση έχει ήδη ελεγχθεί.' });
@@ -251,5 +253,6 @@ module.exports = function ({ send, json, parseBody, normalizePhone, limited, cli
     }
     return j(404, { error: 'Δεν βρέθηκε.' });
   }
-  return { handlePublic, handleManage };
+  portal = require('./portal')({ send, parseBody, normalizePhone, limited, clientIp, deliver, sameSite });
+  return { handlePublic, handleManage, portal };
 };

@@ -1,6 +1,6 @@
 // Στο claude.ai η σελίδα διαχείρισης παίρνει τη βάση από το window.claude. Εδώ την παίρνει από τον server.
 {
-  const base = '/diaxeirisi/api/', A = self.AIAS = { acc: {} }, subs = [];
+  const base = '/diaxeirisi/api/', A = self.AIAS = { acc: {}, pu: [] }, subs = [];
   let docs = {}, rev = '', busy = 0;
   const ask = async (url, opt) => {
     const r = await fetch(url, opt), j = await r.json().catch(() => ({}));
@@ -13,7 +13,7 @@
     if (busy) return;
     const j = await ask(base + 'docs?rev=' + rev);
     if (j.same || busy) return;
-    docs = j.docs; rev = j.rev; A.acc = j.acc; subs.forEach(tell);
+    docs = j.docs; rev = j.rev; A.acc = j.acc; A.pu = j.pu; subs.forEach(tell);
   }
   A.post = async (p, b) => { const r = await send(p, b); rev = ''; await pull(); return r; };
   A.pull = pull;

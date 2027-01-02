@@ -65,8 +65,9 @@
   }
 
   // Όσα φαίνονται στο μέλος για τις επόμενες μέρες. Οι εσωτερικές σημειώσεις δεν βγαίνουν ποτέ εδώ.
-  function agenda(D, a, today, days = 28) {
-    const mine = teamsOf(a).filter(t => isLife(D, t) && !D.teams[t].hold), out = [], ev = D.events || {};
+  function agenda(D, a, today, days = 28, kind = 'life') {
+    const ours = t => !!D.teams?.[t] && isLife(D, t) === (kind === 'life');
+    const mine = teamsOf(a).filter(t => ours(t) && !D.teams[t].hold), out = [], ev = D.events || {};
     const coach = l => (l || []).map(c => D.coaches?.[c]?.name).filter(Boolean), venue = v => D.venues?.[v]?.name || '';
     for (let i = 0; i < days; i++) {
       const d = add(today, i), wd = D8(d).getUTCDay();
@@ -74,12 +75,12 @@
       for (const s of list(D, 'slots')) {
         if (!mine.includes(s.team) || +s.day !== wd || (s.from && s.from > d) || (s.to && d >= s.to) || s.gap?.some(g => g.f <= d && d <= g.t)) continue;
         const sub = coach(ev['c_' + s.id + '_' + d]?.coaches);
-        out.push({ kind: 'training', date: d, s: s.s, e: s.e, title: D.teams[s.team].name, venue: venue(s.venue),
+        out.push({ kind: 'training', key: s.id + '_' + d, team: s.team, date: d, s: s.s, e: s.e, title: D.teams[s.team].name, venue: venue(s.venue),
           coaches: sub.length ? sub : coach(s.coaches?.length ? s.coaches : D.teams[s.team].coaches), off: !!ev['x_' + s.id + '_' + d] });
       }
     }
-    const events = list(D, 'events').filter(e => ['match', 'extra', 'meet'].includes(e.kind) && e.date >= today && (e.pub ? !e.team || mine.includes(e.team) || !isLife(D, e.team) : e.kind !== 'meet' && mine.includes(e.team)))
-      .map(e => ({ kind: e.kind, date: e.date, s: e.s || '', e: e.e || '', title: (e.title || '') + (e.res ? ' ' + e.res : ''), venue: venue(e.venue) || e.pl || '', text: e.pub ? e.note || '' : '' }));
+    const events = list(D, 'events').filter(e => ['match', 'extra', 'meet'].includes(e.kind) && e.date >= today && (e.pub ? (e.team ? mine.includes(e.team) : kind === 'life' ? !e.u || e.u === 'life' : e.u !== 'life') : e.kind !== 'meet' && mine.includes(e.team)))
+      .map(e => ({ kind: e.kind, key: e.id, team: e.team || '', date: e.date, s: e.s || '', e: e.e || '', title: (e.title || '') + (e.res ? ' ' + e.res : ''), venue: venue(e.venue) || e.pl || '', text: e.pub ? e.note || '' : '' }));
     const by = (x, y) => (x.date + x.s).localeCompare(y.date + y.s);
     return { trainings: out.sort(by), events: events.sort(by) };
   }
@@ -124,5 +125,5 @@
     const [l, f] = String(name).trim().split(/\s+/), b = (latin(l) || 'melos').slice(0, 20) + (f && latin(f) ? '.' + latin(f)[0] : '');
     for (let i = 1; ; i++) { const u = i > 1 ? b + i : b; if (!taken(u)) return u; }
   }
-  return { months, presence, rateOf, account, agenda, portal, matches, memberFrom, username, isLife, teamsOf, add };
+  return { months, presence, rateOf, account, agenda, portal, matches, memberFrom, username, isLife, teamsOf, add, list };
 });

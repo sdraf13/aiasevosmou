@@ -15,7 +15,7 @@ const createLifelong = require('./lifelong');
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
-  '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp',
+  '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json',
 };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -176,6 +176,8 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const p = url.pathname;
     if (PUBLIC_API.includes(p)) return await lifelong.handlePublic(req, res, p);
+    if (lifelong.portal.PUBLIC.includes(p)) return await lifelong.portal.handlePublic(req, res, p);
+    if (p === '/goneis' || p === '/proponites') return serveStatic(res, p + '.html');
     if (p === '/api/health') return json(res, 200, { ok: true, dryRun: cfg.DRY_RUN });
     if (p === '/aitisi' || p === '/aitisi.html') return send(res, 200, applicationPage(localNow('Europe/Athens').day));
     if (p === '/aitisi-akadimia') return send(res, 200, academyPage(localNow('Europe/Athens').day));

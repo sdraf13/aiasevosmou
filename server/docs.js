@@ -3,7 +3,7 @@
 const crypto = require('node:crypto');
 const { db } = require('./db');
 
-const COLLECTIONS = ['settings', 'teams', 'venues', 'slots', 'events', 'athletes', 'coaches', 'tasks', 'msgs', 'roles', 'leads', 'ledger', 'budget', 'streams', 'att', 'catt', 'tpls', 'packs', 'mkt', 'spd', 'nps', 'stock', 'evals', 'train', 'camps', 'recur', 'apps', 'news'];
+const COLLECTIONS = ['settings', 'teams', 'venues', 'slots', 'events', 'athletes', 'coaches', 'tasks', 'msgs', 'roles', 'leads', 'ledger', 'budget', 'streams', 'att', 'catt', 'tpls', 'packs', 'mkt', 'spd', 'nps', 'stock', 'evals', 'train', 'camps', 'recur', 'reqs', 'notices', 'polls', 'votes', 'replies', 'rsvp', 'apps', 'news'];
 db.exec(`
   CREATE TABLE IF NOT EXISTS docs (coll TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (coll, id));
   CREATE TABLE IF NOT EXISTS accounts (
@@ -38,7 +38,7 @@ function tx(fn) {
 }
 // Επαναφορά αντιγράφου: αντικαθιστά τις συλλογές που έχει το αρχείο. Οι αιτήσεις δεν χάνονται.
 function restore(D) {
-  const names = COLLECTIONS.filter(c => D[c] && typeof D[c] === 'object' && !(c === 'apps' && !Object.keys(D[c]).length));
+  const names = COLLECTIONS.filter(c => D[c] && typeof D[c] === 'object' && !(['apps', 'reqs', 'notices', 'polls', 'votes', 'replies', 'rsvp'].includes(c) && !Object.keys(D[c]).length));
   if (!names.includes('teams') || !names.includes('athletes')) throw new Error('Το αρχείο δεν είναι αντίγραφο της διαχείρισης.');
   let n = 0;
   tx(() => { for (const c of names) { db.prepare('DELETE FROM docs WHERE coll = ?').run(c); for (const [id, d] of Object.entries(D[c])) { put(c, id, d); n++; } } });
