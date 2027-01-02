@@ -1,0 +1,8 @@
+.ses{border-bottom:1px solid var(--line);padding:14px 0}.ses:last-child{border:0}.ans{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ans button{min-height:44px;padding:6px 16px;border-width:1.5px}
+button.on,button.on:hover{background:var(--navy);color:#fff}button.nope.on,button.nope.on:hover{background:var(--red);border-color:var(--red)}
+.note{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 14px}.note p{white-space:pre-line;margin:6px 0;overflow-wrap:anywhere}.note h3{margin:0}
+.pushb{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:#fff;border:2px solid var(--navy);border-radius:10px;padding:14px 18px;margin:0 0 20px}.pushb p{flex:1 1 260px}
+textarea,select.sel,.why{width:100%;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:inherit}.why{margin-top:8px}
+.opt{display:flex;gap:12px;align-items:center;min-height:46px;cursor:pointer}.opt input,.roll input{width:22px;height:22px;accent-color:var(--navy);flex:none}
+.roll label{display:flex;gap:12px;align-items:center;min-height:46px;border-bottom:1px solid var(--line);cursor:pointer}.mut{color:var(--mut)}.saved{color:var(--green);font-weight:500}.pick{max-width:360px;margin:0 0 18px}
+details>summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:500}.login .f{margin-bottom:10px}
